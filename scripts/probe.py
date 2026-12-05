@@ -1,8 +1,8 @@
-import sys, json, datetime as dt
-sys.path.insert(0, "scripts"); import players
-players.BUDGET = 60
-d = players.run("/tmp", dt.datetime.now(dt.timezone.utc))
-t = sorted(d["teams"].items(), key=lambda kv: -kv[1]["g"])[:3]
-for tn, T in t:
-    print(tn, {k: T[k] for k in ("g","cf","ca","fo","yc","sh","goals")})
-    for p in T["players"][:4]: print("   ", dict(zip(d["pcols"], p)))
+import requests
+B="https://site.api.espn.com/apis/site/v2/sports/soccer"
+for p in [{"dates":"20250715-20251205","limit":1000},{"dates":"20251101-20251205"},{"dates":"20261101-20261205","limit":500},{"dates":"20261128"}]:
+    try:
+        r=requests.get(f"{B}/ger.1/scoreboard",params=p,timeout=40); j=r.json()
+        ev=j.get("events",[]); print(p, r.status_code, len(ev), [ (e.get("date"), e["status"]["type"].get("completed")) for e in ev[:2]], list(j.keys())[:6])
+    except Exception as e: print(p, e)
+r=requests.get(f"{B}/ger.1/scoreboard",timeout=40).json(); print("season", r.get("season"), (r.get("leagues") or [{}])[0].get("calendarStartDate"))
