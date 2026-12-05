@@ -109,3 +109,7 @@ Sobald alle Ergebnisse eines Tages da sind, wertet recs.py ihn kritisch aus: Tre
 Aufschlüsselung nach Sportart, Tipp-Art und Weltmarkt, die größten Fehlgriffe. Weicht eine Tipp-Art über 14 Tage (mind. 12 Tipps)
 deutlich und mehr als der Zufall erklärt von der Erwartung ab, wird sie schwächer gereiht (−3) bzw. leicht bevorzugt (+1,5).
 Das gilt für die offiziellen Empfehlungen und für Best of the Day.
+
+## iPhone / Handy
+Unter 700 px Breite werden breite Tabellen zu Karten, Filter sind eingeklappt, Spielblätter kommen von unten,
+Best of the Day und Schein sind Knöpfe unten. Als App: Safari → Teilen → „Zum Home-Bildschirm“ (eigenes Symbol, Vollbild).
