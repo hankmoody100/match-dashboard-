@@ -448,6 +448,7 @@ details.rvc summary{cursor:pointer;font-size:.92rem}
     <button type="button" role="tab" data-sport="ice-hockey" aria-selected="false">🏒 Eishockey</button>
     <button type="button" role="tab" data-sport="handball" aria-selected="false">🤾 Handball</button>
     <button type="button" role="tab" data-sport="american-football" aria-selected="false">🏈 NFL</button>
+    <button type="button" role="tab" data-sport="pl" aria-selected="false">🎯 Spieler &amp; Spezial</button>
     <button type="button" role="tab" data-sport="rv" aria-selected="false">📈 Rückblick</button>
   </div>
   <div class="meta" id="meta">Daten werden geladen …</div>
@@ -538,6 +539,23 @@ details.rvc summary{cursor:pointer;font-size:.92rem}
   <h2 class="rvh">Empfehlungen der Vergangenheit</h2>
   <p class="lead"><span id="rv-lead"></span></p>
   <div id="rv-out"></div>
+</div>
+
+<div id="pl" hidden>
+  <details class="controls" open><summary>Filter</summary><div class="crow">
+    <label class="group"><span>Zeitraum</span><select id="pl-days"><option value="1" selected>Heute</option><option value="2">Heute und morgen</option><option value="4">Nächste 4 Tage</option></select></label>
+    <label class="group"><span>Chance ab</span><select id="pl-min"><option value="0">alle</option><option value="20">20 %</option><option value="30" selected>30 %</option><option value="40">40 %</option><option value="50">50 %</option></select></label>
+    <label class="group"><span>Suche</span><input type="search" id="pl-search" placeholder="Spieler, Team oder Liga" autocomplete="off"></label>
+    <label class="check"><input type="checkbox" id="pl-run"> Nur Spieler mit Lauf 🔥</label>
+  </div></details>
+  <div class="tabs" role="tablist" id="pl-tabs">
+    <button role="tab" aria-selected="true" data-ptab="sc">Torschützen</button>
+    <button role="tab" aria-selected="false" data-ptab="sh">Schüsse</button>
+    <button role="tab" aria-selected="false" data-ptab="yc">Gelbe Karten</button>
+    <button role="tab" aria-selected="false" data-ptab="co">Ecken &amp; Karten je Spiel</button>
+  </div>
+  <p class="lead"><span id="pl-lead"></span></p>
+  <div class="tablewrap" id="pl-out"></div>
 </div>
 
 <div id="ms" hidden>
@@ -772,6 +790,11 @@ const I18N_PH = Object.entries({
   "Nur Top-Ligen (NBA, EuroLeague, NHL, ICE, DEL, HBL …)":"Top leagues only (NBA, EuroLeague, NHL, ICE, DEL, HBL …)", "Stufe":"Level", "Belag":"Surface", "Alle":"All", "Hart":"Hard", "Sand":"Clay", "Rasen":"Grass", "Sonstige":"Other",
   "Statistik-Zeitraum":"Stats period", "52 Wochen":"52 weeks", "2 Jahre":"2 years", "Tiebreak-Chance ab":"Tiebreak chance from", "Datenlage mind.":"Min. data depth", "alle ○○○":"all ○○○", "●●● nur volle Daten":"●●● full data only",
   "Simulation":"Simulation", "Vor dem Spiel":"Before the game", "Tipp notieren":"Note tip", "Simulationen":"Simulations", "Neu simulieren":"Re-simulate", "Schließen":"Close", "Torerwartung Heimteam":"Home team goal expectation", "Torerwartung Gastteam":"Away team goal expectation",
+  "Spieler & Spezial":"Players & specials", "🎯 Spieler & Spezial":"🎯 Players & specials", "Torschützen":"Goalscorers", "Schüsse":"Shots", "Gelbe Karten":"Yellow cards", "Ecken & Karten je Spiel":"Corners & cards per game", "Nur Spieler mit Lauf 🔥":"Only players on a run 🔥",
+  "Spieler, Team oder Liga":"Player, team or league", "Heute und morgen":"Today and tomorrow", "Nächste 4 Tage":"Next 4 days", "Trifft":"Scores", "Tore / Einsätze":"Goals / apps", "Schüsse je Spiel":"Shots per game", "Letzte 5":"Last 5",
+  "Erw. Schüsse":"Exp. shots", "2+ Schüsse":"2+ shots", "3+ Schüsse":"3+ shots", "1+ aufs Tor":"1+ on target", "Saison je Spiel":"Season per game", "Gelb":"Yellow", "Gelbe / Einsätze":"Yellows / apps", "Fouls je Spiel":"Fouls per game", "Gefoult je Spiel":"Fouled per game",
+  "Erw. Ecken":"Exp. corners", "Über 8,5":"Over 8.5", "Über 9,5":"Over 9.5", "Unter 10,5":"Under 10.5", "Erw. Gelbe":"Exp. yellows", "Über 3,5 Gelbe":"Over 3.5 yellows", "Unter 5,5 Gelbe":"Under 5.5 yellows", "Spiele (Daten)":"Games (data)",
+  "Keine Spieler über der gewählten Chance.":"No players above the chosen chance.", "Spielerwerte werden gerade aufgebaut, nach den nächsten Läufen sind sie da.":"Player stats are being built, they will appear after the next runs.",
   "Regler z. B. bei Ausfällen, Rotation oder Wetter nutzen. Minus senkt die erwarteten Tore des Teams.":"Use the sliders e.g. for absences, rotation or weather. Minus lowers the team's expected goals.",
   "Erwartete Tore":"Expected goals", "Beide treffen":"Both teams to score", "Alle Tipps, wahrscheinlichste zuerst":"All tips, most likely first", "Über / Unter":"Over / under", "Linie":"Line", "Über":"Over", "Unter":"Under", "Fair":"Fair",
   "Ergebnismatrix in %":"Score matrix in %", "Heim ↓ / Gast →":"Home ↓ / away →", "Tore im Spiel":"Goals in the game", "Häufigste Ergebnisse":"Most frequent results",
@@ -968,7 +991,7 @@ const isoDay = off => { const d = new Date(); d.setDate(d.getDate()+off); return
 async function getJSON(u){ try{ const r = await fetch(u,{cache:"no-store"}); return r.ok ? await r.json() : null; }catch(e){ return null; } }
 const FILES = ["football","odds_history","elo","news","geo","model","international","allgames","sf_details","world","us_official","status","bookie_odds","espn_details","recs","sharp"];
 async function fetchAll(){ return Promise.all(FILES.map(n => getJSON(`data/${n}.json`))); }
-function setExtras(hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd, sharpd){ EX.sharp = sharpd || null; MKT_IDX = null; EX.recs = recsd || null; if(recsd) RVD = recsd; EX.espn = espn || {}; EX.bookies = bookies || null; EX.us = us || {}; EX.status = status || null; setTimeout(statusDot, 0); EX.det = det || {}; EX.world = world || null; EX.hist = hist || {}; EX.elo = elo; EX.news = news; EX.geo = geo || {}; EX.model = model || null; EX.intl = intl || null; EX.all = all || null; }
+function setExtras(hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd, sharpd){ EX.sharp = sharpd || null; MKT_IDX = null; EX.recs = recsd || null; if(recsd) RVD = recsd; EX.espn = espn || {}; EX.bookies = bookies || null; EX.us = us || {}; EX.status = status || null; setTimeout(statusDot, 0); EX.det = det || {}; EX.world = world || null; EX.hist = hist || {}; EX.elo = elo; EX.news = news; EX.geo = geo || {}; EX.model = model || null; EX.intl = intl || null; EX.all = all || null; PL_IDX = null; setTimeout(() => { if(typeof SPORT !== "undefined" && SPORT === "pl") renderPL(); }, 0); }
 async function load(){
   const [main, hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd, sharpd] = await fetchAll();
   if(main){ setExtras(hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd, sharpd); init(main, false); }
@@ -3354,17 +3377,145 @@ function openStatus(){
   $("#dlg").showModal();
 }
 
+
+/* ---------- Spieler & Spezial: Torschützen, Schüsse, Gelbe Karten, Ecken (Daten: data/players.json aus ESPN-Spielberichten) ---------- */
+const LL = (de, en) => LANG === "en" ? en : de;
+let PLD = null; const PL = {tab:"sc", days:1, min:30, q:"", run:false};
+async function loadPL(){ if(PLD) return renderPL(); $("#pl-out").innerHTML = empty("Wird geladen …"); PLD = await getJSON("data/players.json") || {teams:{}}; PL_IDX = null; renderPL(); }
+const plNorm = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/ß/g,"ss").replace(/[^a-z0-9 ]/g," ")
+  .replace(/\b(fc|afc|cf|sc|ac|as|ss|ssc|sv|vfb|vfl|tsg|rc|rcd|cd|ud|sd|ogc|losc|club|calcio|de|fk|sk|bk|1|04|05|1899|1909|1846|ksc)\b/g," ").replace(/\s+/g," ").trim();
+const PL_ALIAS = {"inter":"internazionale","inter milan":"internazionale","bayern munchen":"bayern munich","munchen":"munich","koln":"cologne","atletico madrid":"atletico madrid","wolverhampton":"wolverhampton wanderers","man utd":"manchester united","man city":"manchester city","psg":"paris saint germain","paris sg":"paris saint germain","mainz":"mainz","st pauli":"st pauli","gladbach":"monchengladbach","borussia monchengladbach":"monchengladbach","leverkusen":"bayer leverkusen","frankfurt":"eintracht frankfurt","nottingham":"nottingham forest","newcastle":"newcastle united","tottenham":"tottenham hotspur","spurs":"tottenham hotspur","west ham":"west ham united","brighton":"brighton hove albion","leeds":"leeds united","betis":"real betis","sociedad":"real sociedad","celta vigo":"celta vigo","athletic bilbao":"athletic club","roma":"roma","napoli":"napoli","salzburg":"red bull salzburg","rb salzburg":"red bull salzburg","sporting cp":"sporting cp","sporting lisbon":"sporting cp"};
+let PL_IDX = null;
+const PL_RES = /\b(ii|iii|b|u\d\d|reserves?|youth|women|frauen|femenino|feminine|w)\b/i;
+function plTeam(name){
+  if(!PLD || !PLD.teams || PL_RES.test(String(name).replace(/[()]/g," "))) return null;
+  if(!PL_IDX){ PL_IDX = Object.keys(PLD.teams).map(t => [t, plNorm(t), plNorm(t).split(" ").filter(w => w.length>2)]); }
+  let n = plNorm(name); n = PL_ALIAS[n] || n;
+  const ex = PL_IDX.find(x => x[1]===n); if(ex) return ex[0];
+  const w = n.split(" ").filter(x => x.length>2); if(!w.length) return null;
+  let best = null, bs = 0, tie = false;
+  for(const [t, , tw] of PL_IDX){
+    let sc = 0; for(const a of w) if(tw.some(b => b===a || (a.length>=5 && b.length>=5 && (a.startsWith(b.slice(0,5)) || b.startsWith(a.slice(0,5)))))) sc++;
+    if(sc < Math.min(w.length, tw.length)) continue;                     // alle Wörter des kürzeren Namens müssen passen
+    const r = sc / Math.max(w.length, tw.length);
+    if(r > bs){ bs = r; best = t; tie = false; } else if(r === bs && r > 0) tie = true;
+  }
+  return bs >= .5 && !tie ? best : null;
+}
+function plGames(){
+  const D = EX.all; if(!D || !D.games || !PLD) return [];
+  const c = D.cols, I = k => c.indexOf(k), now = Date.now(), until = new Date(); until.setHours(0,0,0,0); until.setDate(until.getDate() + PL.days);
+  const out = [];
+  for(const g of D.games){
+    const st = new Date(g[I("start")]); if(st.getTime() < now - 2*3600e3 || st > until) continue;
+    if(g[I("nat")] || g[I("youth")]) continue;
+    const lh = g[I("lh")], la = g[I("la")]; if(lh==null || la==null) continue;
+    const th = plTeam(g[I("h")]), ta = plTeam(g[I("a")]); if(!th || !ta || th===ta) continue;
+    out.push({start:g[I("start")], comp:g[I("comp")], h:g[I("h")], a:g[I("a")], lh, la, th, ta, id:g[I("id")] || g[I("start")]+g[I("h")]});
+  }
+  return out.sort((x,y) => x.start.localeCompare(y.start));
+}
+const plCols = () => Object.fromEntries((PLD.pcols || []).map((k,i) => [k,i]));
+const poisAtLeast = (l, k) => { let p = 0, t = Math.exp(-l); for(let i=0;i<k;i++){ p += t; t *= l/(i+1); } return 1 - p; };
+function plPlayers(g, side){
+  const T = PLD.teams[side==="h" ? g.th : g.ta], O = PLD.teams[side==="h" ? g.ta : g.th], C = plCols(); if(!T) return [];
+  const lam = side==="h" ? g.lh : g.la, tg = Math.max(T.goals / Math.max(T.g,1), .6);
+  // Angriffswert je Spieler: halb echte Tore, halb Torgefahr aus Schüssen (aufs Tor 0,30, daneben 0,03)
+  const val = r => .5*r[C.g] + .5*(.30*r[C.sot] + .03*Math.max(r[C.sh]-r[C.sot], 0));
+  let A = 0; for(const r of T.players) A += val(r); A = Math.max(A, .5);
+  return T.players.map(r => {
+    const games90 = Math.max(r[C.st] + .35*r[C.sub], .5);
+    const avail = Math.min(r[C.recent] / Math.min(5, T.g), 1);          // in den letzten Spielen dabei?
+    const role = (r[C.st] + .3*r[C.sub]) / Math.max(r[C.apps], 1);       // Startelf-Anteil
+    const e = avail * role;                                               // erwarteter Einsatzanteil
+    const share = val(r) / games90 / (A / Math.max(T.g,1));               // Anteil an den Teamtoren je Einsatz
+    const lg = Math.max(0, lam * share * e);
+    const lg5 = r[C.lg5] || [], gl5 = lg5.reduce((a,b)=>a+b,0);
+    let streak = 0; for(let i=lg5.length-1;i>=0 && lg5[i]>0;i--) streak++;
+    const run = gl5 >= 3 || streak >= 3 || (streak >= 2 && gl5 >= 2);
+    const shp = r[C.sh] / games90, sotp = r[C.sot] / games90, ctx = Math.sqrt(lam / tg);
+    const lsh = shp * e * ctx, lsot = sotp * e * ctx;
+    const ycr = r[C.yc] / games90, fcp = r[C.fc] / games90;
+    const cardCtx = O ? Math.sqrt(((T.yc||2) + (O.yc||2)) / 4.2) * (Math.abs(g.lh - g.la) < .45 ? 1.06 : 1) : 1;
+    const yrate = (.7*ycr + .3*(fcp * .13)) * e * cardCtx;                // Karten je Spiel, zum Teil aus der Foulzahl
+    return {r, team: side==="h" ? g.h : g.a, opp: side==="h" ? g.a : g.h, e, pScore: 100*(1-Math.exp(-lg)), lg, run, gl5, lg5, streak,
+      shp, sotp, lsh, lsot, p1sh: 100*poisAtLeast(lsh,2), p2sh: 100*poisAtLeast(lsh,3), p1sot: 100*poisAtLeast(lsot,1),
+      ycr, fcp, pYc: 100*(1-Math.exp(-yrate))};
+  }).filter(x => x.e > .25);
+}
+function plGameLabel(g){ return `<b>${esc(g.h)} – ${esc(g.a)}</b><br><span class="sub">${esc(new Date(g.start).toLocaleString(LOC,{weekday:"short",hour:"2-digit",minute:"2-digit"}))} · ${esc(g.comp)}</span>`; }
+function renderPL(){
+  if(!PLD){ loadPL(); return; }
+  const C = plCols(), games = plGames(), q = plNorm(PL.q);
+  document.querySelectorAll("#pl-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.ptab===PL.tab));
+  const nT = Object.keys(PLD.teams||{}).length;
+  const base = LL(`Grundlage: ${PLD.games || 0} ESPN-Spielberichte dieser Saison (${nT} Teams, Top-Ligen und Europacup).`, `Based on ${PLD.games || 0} ESPN match reports this season (${nT} teams, top leagues and European cups).`) + ` ${LL("Stand","Updated")} ${PLD.t ? new Date(PLD.t).toLocaleString(LOC,{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "–"}. ` + LL("Torerwartung je Team aus dem Spielmodell (Markt und Ratings).", "Team goal expectation from the match model (market and ratings).");
+  if(!games.length){ $("#pl-lead").textContent = base; $("#pl-out").innerHTML = empty(nT ? "Keine passenden Spiele im Zeitraum oder Teams noch nicht zugeordnet." : "Spielerwerte werden gerade aufgebaut, nach den nächsten Läufen sind sie da."); return; }
+  const match = (g, x) => !q || plNorm(`${g.h} ${g.a} ${g.comp} ${x ? x.r[C.n] : ""}`).includes(q);
+  const ev = g => "pl|" + g.id, evl = g => `${g.h} – ${g.a}`;
+  if(PL.tab === "co"){
+    $("#pl-lead").textContent = LL("Ecken: eigene Ecken je Spiel und zugelassene Ecken des Gegners gemittelt, plus leichter Heimvorteil. Karten: Gelbe je Spiel beider Teams, in engen Spielen etwas mehr. ", "Corners: own corners per game averaged with the opponent's corners conceded, plus a small home edge. Cards: yellows per game of both teams, slightly more in close games. ") + base;
+    const rows = games.filter(g => match(g)).map(g => {
+      const H = PLD.teams[g.th], A = PLD.teams[g.ta];
+      const ch = (H.cf + A.ca)/2 * 1.04, ca = (A.cf + H.ca)/2 * .96, ct = ch + ca;
+      const yk = (H.yc + A.yc) * (Math.abs(g.lh - g.la) < .45 ? 1.06 : 1), fo = H.fo + A.fo;
+      const o = (l, k) => 100*poisAtLeast(l, k);
+      const cell = (k, lab, p) => `<td class="n">${addBtn(ev(g), evl(g), g.start, "Fußball", k, lab, p)} ${Math.round(p)} %<br><span class="sub">${fmt(100/Math.max(p,1))}</span></td>`;
+      return `<tr><td class="l">${plGameLabel(g)}</td><td class="n">${fmt(ch,1)} : ${fmt(ca,1)}<br><span class="sub">${LL("gesamt","total")} ${fmt(ct,1)}</span></td>
+        ${cell("co85","Über 8,5 Ecken",o(ct,9))}${cell("co95","Über 9,5 Ecken",o(ct,10))}${cell("cou105","Unter 10,5 Ecken",100-o(ct,11))}
+        <td class="n">${fmt(yk,1)}<br><span class="sub">${LL("Fouls","fouls")} ${fmt(fo,0)}</span></td>${cell("yk35","Über 3,5 Gelbe",o(yk,4))}${cell("yku55","Unter 5,5 Gelbe",100-o(yk,6))}
+        <td class="n sub">${H.g} / ${A.g}</td></tr>`; });
+    $("#pl-out").innerHTML = `<table><thead class="single"><tr class="c"><th class="l">Spiel</th><th>Erw. Ecken</th><th>Über 8,5</th><th>Über 9,5</th><th>Unter 10,5</th><th>Erw. Gelbe</th><th>Über 3,5 Gelbe</th><th>Unter 5,5 Gelbe</th><th>Spiele (Daten)</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+    typeof mobileCards === "function" && mobileCards(); return;
+  }
+  let list = [];
+  for(const g of games) for(const side of ["h","a"]) for(const x of plPlayers(g, side)) if(match(g, x)) list.push({g, x});
+  if(PL.run) list = list.filter(o => o.x.run);
+  const name = o => `<b>${esc(o.x.r[C.n])}</b>${o.x.run ? ` <span title="Lauf: ${o.x.gl5} Tore in den letzten ${o.x.lg5.length} Einsätzen">🔥</span>` : ""}<br><span class="sub">${esc(o.x.team)} ${LL("gegen","vs")} ${esc(o.x.opp)} · ${esc(o.x.r[C.pos])}</span>`;
+  const when = o => `<span class="sub">${esc(new Date(o.g.start).toLocaleString(LOC,{weekday:"short",hour:"2-digit",minute:"2-digit"}))}</span><br><span class="sub">${esc(o.g.comp)}</span>`;
+  const last5 = arr => `<span class="form">${arr.map(v => `<i class="${v>0?"S":"U"}" title="${v} Tor(e)">${v}</i>`).join("")}</span>`;
+  const pc = (o, k, lab, p) => `<td class="n">${addBtn(ev(o.g), evl(o.g), o.g.start, "Fußball", k + "|" + o.x.r[C.n], `${o.x.r[C.n]}: ${lab}`, p)} <b>${Math.round(p)} %</b><br><span class="sub">${fmt(100/Math.max(p,1))}</span></td>`;
+  let head, rows;
+  if(PL.tab === "sc"){
+    list = list.filter(o => o.x.pScore >= PL.min).sort((a,b) => b.x.pScore - a.x.pScore).slice(0, 150);
+    $("#pl-lead").textContent = LL("Chance, dass der Spieler trifft (jederzeit): Torerwartung seines Teams in diesem Spiel × sein Anteil an der Torgefahr je Einsatz (Tore und Schüsse) × erwarteter Einsatz (Startelf-Anteil, zuletzt dabei). 🔥 = Lauf (3+ Tore in den letzten 5 Einsätzen oder 3 Spiele in Folge getroffen). Elfmeterschützen und kurzfristige Ausfälle sind nicht berücksichtigt, Aufstellung prüfen. ", "Chance the player scores (anytime): his team's goal expectation in this game × his share of the threat per appearance (goals and shots) × expected involvement (starts, recent appearances). 🔥 = on a run (3+ goals in the last 5 appearances or scored in 3 in a row). Penalty takers and late absences are not included, check the line-up. ") + base;
+    head = `<th class="l">Spieler</th><th class="l">Spiel</th><th>Trifft</th><th>Tore / Einsätze</th><th>Schüsse je Spiel</th><th class="l">Letzte 5</th>`;
+    rows = list.map(o => `<tr><td class="l">${name(o)}</td><td class="l">${when(o)}</td>${pc(o,"sc","trifft",o.x.pScore)}<td class="n">${o.x.r[C.g]} / ${o.x.r[C.apps]}<br><span class="sub">${o.x.r[C.st]} ${LL("Startelf","starts")}</span></td><td class="n">${fmt(o.x.shp,1)}<br><span class="sub">${LL("aufs Tor","on target")} ${fmt(o.x.sotp,1)}</span></td><td class="l">${last5(o.x.lg5)}</td></tr>`);
+  } else if(PL.tab === "sh"){
+    list = list.filter(o => o.x.p1sh >= PL.min).sort((a,b) => b.x.lsh - a.x.lsh).slice(0, 150);
+    $("#pl-lead").textContent = LL("Erwartete Schüsse in diesem Spiel: Schüsse je Einsatz × erwarteter Einsatz × Angriffsstärke des Teams heute im Vergleich zum Schnitt. Chancen aus der Poisson-Verteilung. ", "Expected shots in this game: shots per appearance × expected involvement × the team's attacking strength today versus its average. Chances from the Poisson distribution. ") + base;
+    head = `<th class="l">Spieler</th><th class="l">Spiel</th><th>Erw. Schüsse</th><th>2+ Schüsse</th><th>3+ Schüsse</th><th>1+ aufs Tor</th><th>Saison je Spiel</th>`;
+    rows = list.map(o => `<tr><td class="l">${name(o)}</td><td class="l">${when(o)}</td><td class="n"><b>${fmt(o.x.lsh,1)}</b><br><span class="sub">${LL("aufs Tor","on target")} ${fmt(o.x.lsot,1)}</span></td>${pc(o,"sh2","2+ Schüsse",o.x.p1sh)}${pc(o,"sh3","3+ Schüsse",o.x.p2sh)}${pc(o,"sot1","1+ Schuss aufs Tor",o.x.p1sot)}<td class="n">${fmt(o.x.shp,1)}<br><span class="sub">${o.x.r[C.sh]} in ${o.x.r[C.apps]}</span></td></tr>`);
+  } else {
+    const mn = Math.min(PL.min, 25);
+    list = list.filter(o => o.x.pYc >= mn && o.x.r[C.apps] >= 3).sort((a,b) => b.x.pYc - a.x.pYc).slice(0, 150);
+    $("#pl-lead").textContent = LL(`Gelbe Karte: 70 % aus der eigenen Kartenquote je Einsatz, 30 % aus den Fouls je Spiel (etwa jedes 8. Foul gibt Gelb), mal erwarteter Einsatz, mal Kartenschnitt beider Teams; in engen Spielen etwas höher. Schiedsrichter fehlt noch. Filter hier höchstens ${mn} %. `, `Yellow card: 70 % from his own card rate per appearance, 30 % from fouls per game (roughly every 8th foul is booked), times expected involvement, times both teams' card average; slightly higher in close games. Referee not included yet. Filter here capped at ${mn} %. `) + base;
+    head = `<th class="l">Spieler</th><th class="l">Spiel</th><th>Gelb</th><th>Gelbe / Einsätze</th><th>Fouls je Spiel</th><th>Gefoult je Spiel</th>`;
+    rows = list.map(o => `<tr><td class="l">${name(o)}</td><td class="l">${when(o)}</td>${pc(o,"yc","Gelbe Karte",o.x.pYc)}<td class="n">${o.x.r[C.yc]} / ${o.x.r[C.apps]}${o.x.r[C.rc] ? `<br><span class="sub">Rot ${o.x.r[C.rc]}</span>` : ""}</td><td class="n">${fmt(o.x.fcp,1)}</td><td class="n">${fmt(o.x.r[C.fs] / Math.max(o.x.r[C.st] + .35*o.x.r[C.sub], .5),1)}</td></tr>`);
+  }
+  $("#pl-out").innerHTML = rows.length ? `<table><thead class="single"><tr class="c">${head}</tr></thead><tbody>${rows.join("")}</tbody></table>` : empty("Keine Spieler über der gewählten Chance.");
+  typeof mobileCards === "function" && mobileCards();
+}
+function bindPL(){
+  $("#pl-tabs").addEventListener("click", e => { const b = e.target.closest("button[data-ptab]"); if(b){ PL.tab = b.dataset.ptab; renderPL(); } });
+  $("#pl-days").addEventListener("change", e => { PL.days = +e.target.value; renderPL(); });
+  $("#pl-min").addEventListener("change", e => { PL.min = +e.target.value; renderPL(); });
+  $("#pl-search").addEventListener("input", e => { PL.q = e.target.value; renderPL(); });
+  $("#pl-run").addEventListener("change", e => { PL.run = e.target.checked; renderPL(); });
+}
+
 /* --- Umschalten Fußball / Tennis / weitere --- */
-let SPORT = (() => { if(location.hash === "#tennis") return "tn"; const hs = location.hash.slice(1); if(["basketball","eishockey","handball","rueckblick","nfl"].includes(hs)) return hs==="eishockey" ? "ice-hockey" : hs==="rueckblick" ? "rv" : hs==="nfl" ? "american-football" : hs; try{ return localStorage.getItem("tb_sport") || "fb"; }catch(e){ return "fb"; } })();
+let SPORT = (() => { if(location.hash === "#tennis") return "tn"; const hs = location.hash.slice(1); if(["basketball","eishockey","handball","rueckblick","nfl","spieler"].includes(hs)) return hs==="eishockey" ? "ice-hockey" : hs==="rueckblick" ? "rv" : hs==="spieler" ? "pl" : hs==="nfl" ? "american-football" : hs; try{ return localStorage.getItem("tb_sport") || "fb"; }catch(e){ return "fb"; } })();
 function setSport(s){
   SPORT = s; try{ localStorage.setItem("tb_sport", s); }catch(e){}
   document.querySelectorAll(".sport button").forEach(b => b.setAttribute("aria-selected", b.dataset.sport===s));
-  const LBL = {fb:"Fußball", tn:"Tennis", basketball:"Basketball", "ice-hockey":"Eishockey", handball:"Handball", "american-football":"Football (NFL)", rv:"Rückblick"};
-  $("#fb").hidden = s!=="fb"; $("#tn").hidden = s!=="tn"; $("#ms").hidden = !MS_ICON[s]; $("#rv").hidden = s!=="rv";
+  const LBL = {fb:"Fußball", tn:"Tennis", basketball:"Basketball", "ice-hockey":"Eishockey", handball:"Handball", "american-football":"Football (NFL)", rv:"Rückblick", pl:"Spieler & Spezial"};
+  $("#fb").hidden = s!=="fb"; $("#tn").hidden = s!=="tn"; $("#ms").hidden = !MS_ICON[s]; $("#rv").hidden = s!=="rv"; $("#pl").hidden = s!=="pl";
   if(s==="rv") loadRV();
+  if(s==="pl") loadPL();
   $("#sport-label").textContent = LBL[s] || "";
   document.title = `Tendenz-Board ${LBL[s] || ""}`;
-  history.replaceState(null, "", s==="fb" ? location.pathname + location.search : "#" + ({tn:"tennis", "ice-hockey":"eishockey", rv:"rueckblick", "american-football":"nfl"}[s] || s));
+  history.replaceState(null, "", s==="fb" ? location.pathname + location.search : "#" + ({tn:"tennis", "ice-hockey":"eishockey", rv:"rueckblick", pl:"spieler", "american-football":"nfl"}[s] || s));
   if(MS_ICON[s]){ MS.sport = s; renderMS(); }
   $("#meta").hidden = s!=="fb";
   if(s==="tn") renderTennis();
@@ -3373,6 +3524,7 @@ function setSport(s){
 document.querySelectorAll(".sport button").forEach(b => b.addEventListener("click", () => setSport(b.dataset.sport)));
 bindTennis();
 bindMS();
+bindPL();
 $("#slip-fab").addEventListener("click", () => openSlip(!$("#slip").classList.contains("open")));
 $("#slip-close").addEventListener("click", () => openSlip(false));
 document.addEventListener("keydown", e => { if(e.key === "Escape" && $("#slip").classList.contains("open") && !document.querySelector("dialog[open]")) openSlip(false); });

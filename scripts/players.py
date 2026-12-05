@@ -15,8 +15,8 @@ LEAGUES = {"eng.1": "Premier League", "ger.1": "Bundesliga", "esp.1": "La Liga",
            "aut.1": "Bundesliga (AUT)", "ned.1": "Eredivisie", "por.1": "Primeira Liga", "uefa.champions": "Champions League",
            "uefa.europa": "Europa League", "uefa.europa.conf": "Conference League"}
 B = "https://site.api.espn.com/apis/site/v2/sports/soccer"
-BUDGET = 160
-DAY_BUDGET = 320
+BUDGET = 260
+DAY_BUDGET = 500
 P_STATS = ("totalGoals", "totalShots", "shotsOnTarget", "foulsCommitted", "foulsSuffered", "yellowCards", "redCards", "goalAssists")
 T_STATS = ("wonCorners", "foulsCommitted", "yellowCards", "totalShots", "shotsOnTarget")
 

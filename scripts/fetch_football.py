@@ -109,7 +109,8 @@ def write_status():
               ("ESPN (Europacup, Aufstellungen, Presse)", "ESPN-Spielberichte", "ESPN Spielbericht"),
               ("Rückblick (Empfehlungen)", "[Rückblick]", "Rückblick übersprungen"),
               ("Pinnacle (Spielplan und Quoten)", "Pinnacle soccer:", "Marktquoten übersprungen"),
-              ("DraftKings über ESPN", "ESPN/DraftKings:", "Marktquoten übersprungen")]
+              ("DraftKings über ESPN", "ESPN/DraftKings:", "Marktquoten übersprungen"),
+              ("Spielerwerte (ESPN-Spielberichte)", "[Spieler]", "Spielerwerte übersprungen")]
     out = {}
     for name, ok_word, bad_word in checks:
         bad = [l for l in lines if bad_word in l]
@@ -827,6 +828,13 @@ def main():
         recs.run(DATA, NOW)
     except Exception as e:
         log(f"Rückblick übersprungen: {e}")
+
+    # 12) Spielerwerte für die Rubrik „Spieler“ (Torschützen, Schüsse, Karten, Ecken; siehe players.py)
+    try:
+        import players
+        players.run(DATA, NOW)
+    except Exception as e:
+        log(f"Spielerwerte übersprungen: {e}")
 
     meta["run"] = NOW.isoformat(timespec="minutes")
     save_json(DATA / "meta.json", meta)
