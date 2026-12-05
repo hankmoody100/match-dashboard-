@@ -357,8 +357,24 @@ def build(data_dir, now, deep_teams):
     all_club = {" ".join(norm(c)): c for c in club}
     nat_norm = {" ".join(norm(t)): t for t in nat_elo}
     own, own_n = _own_elo(load(data_dir / "sf_results.json", {"rows": []})["rows"])
+    # Pinnacle: weltweiter Spielplan und Marktquoten (siehe sharp.py)
+    import sharp
+    pin = [x for x in load(data_dir / "sharp.json", {}).get("pin", []) if x["sport"] == "soccer"]
+    pidx = sharp.Index(pin)
+    events = list(sched.get("events", []))
+    have = sharp.Index([{"start": x["start"], "h": x["h"], "a": x["a"]} for x in events])
+    NATRX = re.compile(r"nations league|friendl|world cup|qualif|euro 20|africa cup|copa america|asian cup|gold cup|international", re.I)
+    added = 0
+    for x in pin:
+        if x["start"] < now.isoformat() or have.find(x["start"], x["h"], x["a"])[0]:
+            continue
+        nat = bool(NATRX.search(x["league"])) and not re.search(r"club|champions|libertadores", x["league"], re.I)
+        events.append({"id": f"pin{x['id']}", "start": x["start"], "country": x.get("group", ""), "comp": x["league"], "h": x["h"], "a": x["a"],
+                       "hid": None, "aid": None, "nat": nat, "youth": x.get("youth", False), "status": "notstarted", "src": "pinnacle"})
+        added += 1
+    log(f"Pinnacle: {len(pin)} Fußballspiele mit Quoten, {added} zusätzlich in den Spielplan aufgenommen")
     out, seen = [], set()
-    for e in sorted(sched.get("events", []), key=lambda x: x["start"]):
+    for e in sorted(events, key=lambda x: x["start"]):
         if e["start"] < now.isoformat():
             continue
         k_ = (e["start"][:10], " ".join(norm(e["h"])), " ".join(norm(e["a"])))
@@ -387,11 +403,21 @@ def build(data_dir, now, deep_teams):
         hfa = HFA_NAT if e["nat"] else HFA_CLUB
         dr = (eh - ea) + hfa
         lh, la = math.exp(LOG_BASE + SLOPE * dr / 100), math.exp(LOG_BASE - SLOPE * dr / 100)
+        # Markt einrechnen: ohne eigene Daten nur Markt, mit Elo halb/halb
+        pm, flip = pidx.find(e["start"], e["h"], e["a"])
+        mk = sharp.market_soccer(pm, flip) if pm else None
+        prow = None
+        if mk:
+            mlh, mla, prow = mk
+            if q >= 2:
+                lh, la, basis = (lh + mlh) / 2, (la + mla) / 2, basis + " + Pinnacle-Markt"
+            else:
+                lh, la, q, basis = mlh, mla, 2, "Pinnacle-Markt"
         out.append([e["start"], e["country"], e["comp"], e["h"], e["a"], int(e["nat"]), int(e["youth"]), 3 if deep else q,
                     round(lh, 3), round(la, 3), round(eh), round(ea), basis, e["src"], e.get("id"),
-                    f"https://www.sofascore.com/{e['slug']}/{e['cid']}" if e.get("slug") and e.get("cid") else None])
+                    f"https://www.sofascore.com/{e['slug']}/{e['cid']}" if e.get("slug") and e.get("cid") else None, prow])
     save(data_dir / "allgames.json", {"updated": now.isoformat(timespec="minutes"), "sofascore_ok": sched.get("sofascore_ok"),
-                                      "cols": ["start", "country", "comp", "h", "a", "nat", "youth", "q", "lh", "la", "eh", "ea", "basis", "src", "id", "url"],
+                                      "cols": ["start", "country", "comp", "h", "a", "nat", "youth", "q", "lh", "la", "eh", "ea", "basis", "src", "id", "url", "pin"],
                                       "games": out})
     qs = [r[7] for r in out]
     log(f"{len(out)} Spiele bewertet: ●●● {qs.count(3)}, ●●○ {qs.count(2)}, ●○○ {qs.count(1)}, ○○○ {qs.count(0)}")

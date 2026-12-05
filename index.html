@@ -447,6 +447,7 @@ details.rvc summary{cursor:pointer;font-size:.92rem}
     <button type="button" role="tab" data-sport="basketball" aria-selected="false">🏀 Basketball</button>
     <button type="button" role="tab" data-sport="ice-hockey" aria-selected="false">🏒 Eishockey</button>
     <button type="button" role="tab" data-sport="handball" aria-selected="false">🤾 Handball</button>
+    <button type="button" role="tab" data-sport="american-football" aria-selected="false">🏈 NFL</button>
     <button type="button" role="tab" data-sport="rv" aria-selected="false">📈 Rückblick</button>
   </div>
   <div class="meta" id="meta">Daten werden geladen …</div>
@@ -708,6 +709,9 @@ const I18N_RX = [
     (m,a,b,c,d,e,f,g) => { const one = (t,x,u) => `${t} scores ${x} goals per game ${u==="unter" ? "below" : "above"} its chances. ${u==="unter" ? "Results should improve." : "That usually does not last."}`; return one(a,b,c) + (e ? " " + one(e,f,g) : ""); }],
   [/^Datenlage: (.+)$/, (m,a) => "Data depth: " + trText(a)],
   [/^Einsatz (.+)$/, "Stake $1"],
+  [/^Modell sieht (.+) ([\d.,]+) Punkte höher als (Pinnacle|DraftKings): Quote ([\d.,]+) statt fair ([\d.,]+)$/, "Model rates $1 $2 points higher than $3: odds $4 vs fair $5"],
+  [/^Pinnacle Über\/Unter (.+): Über (.+), Unter (.+) · fair Über (.+)$/, "Pinnacle over/under $1: over $2, under $3 · fair over $4"],
+  [/^(.*)Pinnacle-Markt(.*)$/, (m,a,b) => `${a}Pinnacle market${b}`],
   [/^Wahrscheinlichstes exaktes Ergebnis: (\d+:\d+) \((\d+) %\)$/, "Most likely exact score: $1 ($2 %)"],
   [/^Simulation ([\d.,]+) %, üblich sind bei diesem Tipp ([\d.,]+) %$/, "Simulation $1 %, this tip is usually $2 %"],
   [/^(.*) Tages-Check: (schwächer gereiht|bevorzugt)\.$/, (m,a,b) => `${trText(a)} Daily check: ${b==="bevorzugt" ? "preferred" : "ranked lower"}.`],
@@ -847,7 +851,9 @@ const I18N_PH = Object.entries({
   "football-data (Ergebnisse, Spielplan)":"football-data (results, schedule)", "Ersatz-Spielplan (Odds API, ClubElo)":"Backup schedule (Odds API, ClubElo)", "ClubElo":"ClubElo", "Schlagzeilen (Google News)":"Headlines (Google News)",
   "Weltweiter Spielplan (Sofascore, TheSportsDB, ESPN)":"Worldwide schedule (Sofascore, TheSportsDB, ESPN)", "Spieldetails (Form, Serien, Ausfälle)":"Match details (form, streaks, absences)", "Basketball, Eishockey, Handball":"Basketball, ice hockey, handball",
   "Weltmarkt (Polymarket, Kalshi)":"World market (Polymarket, Kalshi)", "US-Daten (ESPN, NHL)":"US data (ESPN, NHL)", "bet365 / Interwetten (Odds-API.io)":"bet365 / Interwetten (Odds-API.io)",
-  "1 nach 60 Min.":"1 after 60 min.", "2 nach 60 Min.":"2 after 60 min.", "X nach 60 Min.":"X after 60 min.", "📈 Rückblick":"📈 Track record", "Tages-Check":"Daily check", "Aktive Anpassungen aus dem Tages-Check":"Active adjustments from the daily check", "Frühere Tages-Checks":"Earlier daily checks",
+  "1 nach 60 Min.":"1 after 60 min.", "2 nach 60 Min.":"2 after 60 min.", "X nach 60 Min.":"X after 60 min.", "📈 Rückblick":"📈 Track record", "Quotenvergleich":"Odds comparison", "Modell (fair)":"Model (fair)", "Football (NFL)":"Football (NFL)", "🏈 NFL":"🏈 NFL",
+  "Modell und Markt liegen nah beieinander (unter 3 Punkte)":"Model and market are close (under 3 points)", "Pinnacle-Markt":"Pinnacle market", "Heim":"Home", "Gast":"Away",
+  "Pinnacle gilt als schärfster Buchmacher der Welt, seine fairen Prozente sind die beste Markt-Schätzung. Liegt das Modell deutlich darüber, ist das ein echtes Signal, kein Beweis.":"Pinnacle is considered the sharpest bookmaker in the world, its fair percentages are the best market estimate. If the model is clearly above, that is a real signal, not proof.", "Tages-Check":"Daily check", "Aktive Anpassungen aus dem Tages-Check":"Active adjustments from the daily check", "Frühere Tages-Checks":"Earlier daily checks",
   "erwartet":"expected", "Zufallsbereich":"Random range", "im Zufallsbereich":"within random range", "besser als erwartet":"better than expected", "schlechter als erwartet":"worse than expected",
   "vorläufig, Ergebnisse fehlen":"provisional, results missing", "Tipp-Art":"Tip type", "Richtig":"Correct", "Weltmarkt bestätigt":"World market confirms", "Weltmarkt skeptisch":"World market sceptical", "kein Weltmarkt":"no world market",
   "Über/Unter":"Over/under", "Sieg nach 60 Min.":"Win after 60 min.",
@@ -960,19 +966,19 @@ const isoDay = off => { const d = new Date(); d.setDate(d.getDate()+off); return
 
 /* ---------- Laden ---------- */
 async function getJSON(u){ try{ const r = await fetch(u,{cache:"no-store"}); return r.ok ? await r.json() : null; }catch(e){ return null; } }
-const FILES = ["football","odds_history","elo","news","geo","model","international","allgames","sf_details","world","us_official","status","bookie_odds","espn_details","recs"];
+const FILES = ["football","odds_history","elo","news","geo","model","international","allgames","sf_details","world","us_official","status","bookie_odds","espn_details","recs","sharp"];
 async function fetchAll(){ return Promise.all(FILES.map(n => getJSON(`data/${n}.json`))); }
-function setExtras(hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd){ EX.recs = recsd || null; if(recsd) RVD = recsd; EX.espn = espn || {}; EX.bookies = bookies || null; EX.us = us || {}; EX.status = status || null; setTimeout(statusDot, 0); EX.det = det || {}; EX.world = world || null; EX.hist = hist || {}; EX.elo = elo; EX.news = news; EX.geo = geo || {}; EX.model = model || null; EX.intl = intl || null; EX.all = all || null; }
+function setExtras(hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd, sharpd){ EX.sharp = sharpd || null; MKT_IDX = null; EX.recs = recsd || null; if(recsd) RVD = recsd; EX.espn = espn || {}; EX.bookies = bookies || null; EX.us = us || {}; EX.status = status || null; setTimeout(statusDot, 0); EX.det = det || {}; EX.world = world || null; EX.hist = hist || {}; EX.elo = elo; EX.news = news; EX.geo = geo || {}; EX.model = model || null; EX.intl = intl || null; EX.all = all || null; }
 async function load(){
-  const [main, hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd] = await fetchAll();
-  if(main){ setExtras(hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd); init(main, false); }
+  const [main, hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd, sharpd] = await fetchAll();
+  if(main){ setExtras(hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd, sharpd); init(main, false); }
   else { const d = makeDemo(); setExtras(d.extras.hist, d.extras.elo, null, {}); init(d, true); }
   setInterval(refresh, 10*60*1000);
 }
 async function refresh(){
-  const [main, hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd] = await fetchAll();
+  const [main, hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd, sharpd] = await fetchAll();
   if(!main) return;
-  setExtras(hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd); setData(main); BT.key = null; PA.key = null; TR.key = null;
+  setExtras(hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd, sharpd); setData(main); BT.key = null; PA.key = null; TR.key = null;
   if(!$("#sheet").open && !$("#dlg").open) render();
   if(SPORT==="tn" && !$("#tsheet").open){ TN = null; loadTennis(); }
   if(MS_ICON[SPORT] && !$("#dlg").open){ MSD = null; loadMS(); }
@@ -1304,6 +1310,9 @@ function worldFor(h, a){
 }
 // pModel: [Heim, (Remis), Gast] in Prozent
 function worldBlock(h, a, pModel){
+  return marketBlock(h, a, pModel) + worldBlock0(h, a, pModel);
+}
+function worldBlock0(h, a, pModel){
   const W = worldFor(h, a);
   if(!W.length) return `<h3>Was die Welt setzt</h3><p class="sub">Für dieses Spiel gibt es gerade keinen Prognosemarkt (Polymarket und Kalshi decken vor allem große Ligen und Top-Spiele ab).</p>`;
   const norm3 = w => { let ph = w.flip ? w.pb : w.pa, pa = w.flip ? w.pa : w.pb, pd = w.pd; const s = (ph||0) + (pa||0) + (pd||0) || 1; return [ph==null?null:ph/s*100, pd==null?null:pd/s*100, pa==null?null:pa/s*100]; };
@@ -1352,12 +1361,12 @@ function renderAll(){
     <label class="check"><input type="checkbox" id="ag-y" ${state.agYouth?"checked":""}> Nachwuchs und Frauen zeigen</label>
   </div></div>`;
   if(!rows.length) return bar + empty("Keine Spiele für diese Auswahl.");
-  return bar + `<table><thead class="single"><tr class="c"><th class="l">Termin</th><th class="l">Land · Wettbewerb</th><th class="l">Spiel</th><th>Erwartetes Ergebnis</th><th class="l">Wahrscheinlichster Tipp</th><th>Chance</th><th>Faire Quote</th><th>1</th><th>X</th><th>2</th><th>Erw. Tore</th></tr></thead><tbody>
+  return bar + `<table><thead class="single"><tr class="c"><th class="l">Termin</th><th class="l">Land · Wettbewerb</th><th class="l">Spiel</th><th>Erwartetes Ergebnis</th><th class="l">Wahrscheinlichster Tipp</th><th>Chance</th><th>Faire Quote</th><th>Pinnacle</th><th>1</th><th>X</th><th>2</th><th>Erw. Tore</th></tr></thead><tbody>
     ${ALLG.map((r,i) => `<tr class="click${r.g.q===0 ? " weak" : ""}" data-ag="${i}" tabindex="0"><td class="l">${esc(new Date(r.g.start).toLocaleString(LOC,{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))}</td>
       <td class="l"><span class="sub">${esc(r.g.country)}</span><br>${esc(r.g.comp)}</td>
       <td class="l">${qBadgeFb(r.g.q)} <b>${esc(r.g.nat ? deT(r.g.h) : r.g.h)}</b><span class="vs">–</span><b>${esc(r.g.nat ? deT(r.g.a) : r.g.a)}</b></td>
       ${(() => { const t = scoreTop(r.g.lh, r.g.la, rhoOf(), 1)[0]; return `<td class="n res" title="Wahrscheinlichstes exaktes Ergebnis: ${t.h}:${t.a} (${Math.round(t.p)} %)"><b>${fmt(r.g.lh,1)} : ${fmt(r.g.la,1)}</b></td>`; })()}
-      <td class="l">${addBtn("ag|"+(r.g.id||r.g.start+r.g.h), `${r.g.nat ? deT(r.g.h) : r.g.h} – ${r.g.nat ? deT(r.g.a) : r.g.a}`, r.g.start, "Fußball", r.t.k, r.t.lab, r.t.p, {lh:r.g.lh, la:r.g.la, rho:rhoOf()})} ${r.g.q===0 ? `<span class="sub">${esc(r.t.lab)} (ohne Daten)</span>` : `<b>${esc(r.t.lab)}</b>`}</td>${pc(r.t.p)}${nc(100/r.t.p)}${pc(r.P.p1)}${pc(r.P.px)}${pc(r.P.p2)}${nc(r.g.lh + r.g.la,1)}</tr>`).join("")}
+      <td class="l">${addBtn("ag|"+(r.g.id||r.g.start+r.g.h), `${r.g.nat ? deT(r.g.h) : r.g.h} – ${r.g.nat ? deT(r.g.a) : r.g.a}`, r.g.start, "Fußball", r.t.k, r.t.lab, r.t.p, {lh:r.g.lh, la:r.g.la, rho:rhoOf()})} ${r.g.q===0 ? `<span class="sub">${esc(r.t.lab)} (ohne Daten)</span>` : `<b>${esc(r.t.lab)}</b>`}</td>${pc(r.t.p)}${nc(100/r.t.p)}${oddsCell(realOdds(r.t.k, r.g.h, r.g.a).pin, r.t.p)}${pc(r.P.p1)}${pc(r.P.px)}${pc(r.P.p2)}${nc(r.g.lh + r.g.la,1)}</tr>`).join("")}
   </tbody></table>`;
 }
 function bindAll(){
@@ -1408,13 +1417,13 @@ function renderFixtures(){
   FIX = rows;
   const wd = d => new Date(d+"T12:00:00").toLocaleDateString(LOC,{weekday:"short",day:"2-digit",month:"2-digit"});
   return `<table><thead><tr class="g">${gh("",2,"stick gl")}${gh("Erwartetes Ergebnis",1,"gl sep")}${gh("Wahrscheinlichster Tipp",4,"gl sep")}${gh("Ausgang",3,"gl sep")}${gh("Tore",3,"gl sep")}${gh("Gegencheck",2,"gl sep")}</tr>
-  <tr class="c"><th class="l stick">Termin</th><th class="l">Spiel</th><th class="sep">Ergebnis</th><th class="l sep">Tipp</th><th>Chance</th><th>Faire Quote</th><th>bet365</th>
+  <tr class="c"><th class="l stick">Termin</th><th class="l">Spiel</th><th class="sep">Ergebnis</th><th class="l sep">Tipp</th><th>Chance</th><th>Faire Quote</th><th title="bet365, sonst Pinnacle (P)">Quote</th>
     <th class="sep">1</th><th>X</th><th>2</th><th class="sep">Erwartet</th><th>Ü 2,5</th><th>Beide tr.</th><th class="sep">Elo 1</th><th>xG-Bilanz</th>
   </tr></thead><tbody>${rows.map((r,i) => { const t0 = r.S.top[0]; return `<tr class="click" data-fix="${i}" tabindex="0">
     <td class="l stick">${esc(wd(r.f.d))} <span class="sub">${esc(koTime(r.f))}</span><br><span class="sub">${esc(sname(r.f.l))}</span></td>
     <td class="l"><button class="team" data-team="${esc(r.f.l+"|"+r.f.h)}" data-venue="home">${esc(r.f.h)}</button><span class="vs">–</span><button class="team" data-team="${esc(r.f.l+"|"+r.f.a)}" data-venue="away">${esc(r.f.a)}</button></td>
     <td class="n sep res" title="Wahrscheinlichstes exaktes Ergebnis: ${t0.h}:${t0.a} (${Math.round(t0.p)} %)"><b>${fmt(r.S.xh,1)} : ${fmt(r.S.xa,1)}</b></td>
-    <td class="l sep">${addBtn(fkey(r.f), `${r.f.h} – ${r.f.a}`, (kickoff(r.f)||new Date(r.f.d+"T12:00:00")).toISOString(), "Fußball", r.t.k, r.t.lab, r.t.p, {lh:r.S.lh, la:r.S.la, rho:r.S.rating ? rhoOf() : 0, bo:realOdds(r.t.k, r.f.h, r.f.a, r.f).b365 || null})} <b>${esc(r.t.lab)}</b></td>${pc(r.t.p)}${nc(100/r.t.p)}${oddsCell(realOdds(r.t.k, r.f.h, r.f.a, r.f).b365, r.t.p)}
+    <td class="l sep">${addBtn(fkey(r.f), `${r.f.h} – ${r.f.a}`, (kickoff(r.f)||new Date(r.f.d+"T12:00:00")).toISOString(), "Fußball", r.t.k, r.t.lab, r.t.p, {lh:r.S.lh, la:r.S.la, rho:r.S.rating ? rhoOf() : 0, bo:realOdds(r.t.k, r.f.h, r.f.a, r.f).b365 || null})} <b>${esc(r.t.lab)}</b></td>${pc(r.t.p)}${nc(100/r.t.p)}${(() => { const ro = realOdds(r.t.k, r.f.h, r.f.a, r.f); return ro.b365 ? oddsCell(ro.b365, r.t.p) : ro.pin ? oddsCell(ro.pin, r.t.p).replace("</td>", ` <span class="sub">P</span></td>`) : oddsCell(null); })()}
     ${pc(r.S.p1,true)}${pc(r.S.px)}${pc(r.S.p2)}${nc(r.S.xh+r.S.xa,1,true)}${pc(r.S.o25)}${pc(r.S.btts)}
     ${pc((eloFx(r.f)||{}).p1 ?? null,true)}<td class="n ${r.xgb>0.4?"up":r.xgb<-0.4?"down":""}" title="xG-Differenz der letzten 10 Spiele: Heim minus Gast">${r.xgb==null ? "–" : (r.xgb>0?"+":"")+fmt(r.xgb,2)}</td>
   </tr>`; }).join("")}</tbody></table>`;
@@ -2775,7 +2784,7 @@ function bindTennis(){
 /* ===================== BASKETBALL, EISHOCKEY, HANDBALL ===================== */
 const MS = {tkey:"win", tbest:true, sport:"basketball", tab:"fx", q:0, days:3, pmin:50, pmax:100, sort:"start", search:"", top:false};
 let MSD = null, MSDET = {}, MSROWS = [];
-const MS_ICON = {"basketball":"🏀", "ice-hockey":"🏒", "handball":"🤾"};
+const MS_ICON = {"basketball":"🏀", "ice-hockey":"🏒", "handball":"🤾", "american-football":"🏈"};
 function ncdf(x){ const t = 1/(1+0.2316419*Math.abs(x)), d = 0.3989423*Math.exp(-x*x/2), p = d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274)))); return x > 0 ? 1-p : p; }
 const pNormOver = (mu, sd, L) => (1 - ncdf((L - mu)/sd))*100;
 function poisArr(l, n=15){ const a = []; let p = Math.exp(-l); for(let k=0;k<n;k++){ a.push(p); p *= l/(k+1); } return a; }
@@ -2829,7 +2838,7 @@ function openMS(i){
   const g0 = MSROWS[i], MB = (k, lab, p, exact) => addBtn("ms|"+g0.id, `${g0.h} – ${g0.a}`, g0.start, MSD.sports[MS.sport].name, k, lab, p, exact ? {lh:g0.eth, la:g0.eta, rho:0} : null);
   const g = MSROWS[i], S = MSD.sports[MS.sport], hk = MS.sport==="ice-hockey", unit = MS.sport==="basketball" ? "Punkte" : "Tore", sd = S.sd;
   const tot = g.eth + g.eta, sdT = sd * 1.1;
-  const hcLines = MS.sport==="basketball" ? [1.5,3.5,5.5,7.5,9.5] : MS.sport==="handball" ? [1.5,2.5,3.5,4.5,5.5] : [1.5];
+  const hcLines = MS.sport==="basketball" ? [1.5,3.5,5.5,7.5,9.5] : MS.sport==="handball" ? [1.5,2.5,3.5,4.5,5.5] : MS.sport==="american-football" ? [2.5,3.5,6.5,7.5,10.5] : [1.5];
   const tLines = hk ? [4.5,5.5,6.5] : [-10,-5,0,5,10].map(x => Math.round(tot + x) + 0.5);
   const d = MSDET[String(g.id)];
   const lastT = arr => `<table><tbody>${(arr||[]).map(x => `<tr><td class="l">${esc(new Date(x[0]+"T12:00:00").toLocaleDateString(LOC))}</td><td class="l">${x[1]==="H"?"vs":"@"} ${esc(x[2])}</td><td class="n"><span class="form"><i class="${x[3]>x[4]?"S":x[3]<x[4]?"N":"U"}">${x[3]>x[4]?"S":x[3]<x[4]?"N":"U"}</i></span> <b>${x[3]}:${x[4]}</b></td><td class="l sub">${esc(x[5])}</td></tr>`).join("")}</tbody></table>`;
@@ -2837,7 +2846,7 @@ function openMS(i){
   $("#dlg-title").textContent = `${g.h} – ${g.a}`;
   $("#dlg-sub").textContent = `${MS_ICON[MS.sport]} ${g.country} · ${g.comp}, ${new Date(g.start).toLocaleString(LOC,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}`;
   $("#dlg-body").innerHTML = `<div class="pad">
-    <p class="${g.q >= 2 ? "note agree" : "caution"}">Datenlage ${qBadgeFb(g.q)}: ${g.nh} bzw. ${g.na} gesammelte Spiele, Elo ${g.eh} : ${g.ea}. ${g.q===0 ? "Zu wenige Spiele, nur grobe Richtung über den Heimvorteil." : ""}</p>
+    <p class="${g.q >= 2 ? "note agree" : "caution"}">Datenlage ${qBadgeFb(g.q)}: ${esc(g.basis || "")}${g.basis ? " · " : ""}${g.nh} bzw. ${g.na} gesammelte Spiele, Elo ${g.eh} : ${g.ea}. ${g.q===0 ? "Zu wenige Spiele, nur grobe Richtung über den Heimvorteil." : ""}</p>
     <h3>Sieg${hk ? " (inklusive Verlängerung)" : ""}</h3>
     <table><thead class="single"><tr class="c"><th class="l"></th><th>Chance</th><th>Faire Quote</th></tr></thead><tbody>
       <tr><td class="l">${MB("WH", g.h+" gewinnt", g.p)} <b>${esc(g.h)}</b> (heim)</td>${pc(g.p)}${nc(100/g.p)}</tr><tr><td class="l">${MB("WA", g.a+" gewinnt", 100-g.p)} <b>${esc(g.a)}</b> (auswärts)</td>${pc(100-g.p)}${nc(100/(100-g.p))}</tr></tbody></table>
@@ -3046,16 +3055,66 @@ function realOdds(k, h, a, f){
   out.b365 = pick("Bet365"); out.iw = pick("Interwetten");
   if(f){ const fb = {"1":f.bh, "X":f.bd, "2":f.ba, "O25":f.bo, "U25":f.bu}[k], fi = {"1":f.ih, "X":f.id, "2":f.ia}[k]; if(out.b365==null && fb) out.b365 = fb; if(out.iw==null && fi) out.iw = fi; }
   out.url = g && g.urls ? g.urls.Bet365 : null;
+  for(const [kind, key] of [["pin","pin"],["dk","dk"]]){
+    const m = mktOdds(kind, h, a); if(!m) continue;
+    const tot = m.tot && m.tot.line === 2.5 ? m.tot : null;
+    out[key] = {"1":m.o[0], "X":m.o[1], "2":m.o[2], "WH":m.o[0], "WA":m.o[2], "WB":m.o[2], "O25":tot && tot.over, "U25":tot && tot.under}[k] || null;
+  }
   return out;
 }
 const oddsCell = (v, p) => v ? `<td class="n ${p && v >= 100/p ? "up" : "sub"}" title="${p ? (v >= 100/p ? "über der fairen Quote" : "unter der fairen Quote") : ""}">${fmt(v)}</td>` : `<td class="n sub">–</td>`;
 
+/* ===================== MARKTQUOTEN: PINNACLE UND DRAFTKINGS ===================== */
+let MKT_IDX = null;
+function mktIndex(){
+  if(MKT_IDX) return MKT_IDX;
+  MKT_IDX = {pin:[], dk:[]};
+  const S = EX.sharp; if(!S) return MKT_IDX;
+  for(const k of ["pin","dk"]) for(const e of (S[k] || [])) MKT_IDX[k].push({h:new Set(lastTok(e.h)), a:new Set(lastTok(e.a)), e});
+  return MKT_IDX;
+}
+function mktFind(kind, h, a){
+  const L = mktIndex()[kind]; const th = lastTok(h), ta = lastTok(a); if(!th.length || !ta.length) return null;
+  const now = new Date(Date.now() - 4*36e5).toISOString();
+  for(const x of L){ if(x.e.start < now) continue;
+    if(th.some(t => x.h.has(t)) && ta.some(t => x.a.has(t))) return {e:x.e, flip:false};
+    if(th.some(t => x.a.has(t)) && ta.some(t => x.h.has(t))) return {e:x.e, flip:true}; }
+  return null;
+}
+// Quoten aus Sicht des Board-Heimteams: [Heim, Remis, Gast], dazu Über/Unter-Hauptlinie
+function mktOdds(kind, h, a){
+  const f = mktFind(kind, h, a); if(!f || !f.e.ml) return null;
+  const ml = f.e.ml, o = f.flip ? [ml[2], ml[1], ml[0]] : [ml[0], ml[1], ml[2]];
+  const tot = f.e.tot ? {line:f.e.tot[0], over:f.e.tot[1], under:f.e.tot[2]} : f.e.ou ? {line:f.e.ou} : null;
+  return {o, tot, league:f.e.league || f.e.lg || "", prov:f.e.prov};
+}
+function fairOf(o){ const v = o.map(x => x ? 1/x : 0), s = v.reduce((a,b) => a+b, 0); return s ? v.map(x => x/s*100) : null; }
+// Quotenvergleich-Block: pModel = [Heim, (Remis), Gast] in %
+function marketBlock(h, a, pModel){
+  const P = mktOdds("pin", h, a), D = mktOdds("dk", h, a);
+  if(!P && !D) return "";
+  const three = pModel.length === 3;
+  const cols = three ? ["1","X","2"] : ["Heim","Gast"];
+  const pick = o => three ? o : [o[0], o[2]];
+  const row = (name, m) => { if(!m) return ""; const o = pick(m.o), f = fairOf(o);
+    return `<tr><td class="l"><b>${name}</b></td>${o.map((x,i) => `<td class="n">${x ? fmt(x) : "–"}${f && x ? `<br><span class="sub">${fmt(f[i],0)} %</span>` : ""}</td>`).join("")}</tr>`; };
+  const mrow = `<tr><td class="l">Modell (fair)</td>${pModel.map(p => `<td class="n"><b>${fmt(100/p)}</b><br><span class="sub">${fmt(p,0)} %</span></td>`).join("")}</tr>`;
+  const ref = P || D, f = fairOf(pick(ref.o)), gaps = f ? pModel.map((p,i) => p - f[i]) : [];
+  const best = gaps.length ? gaps.indexOf(Math.max(...gaps)) : -1;
+  const note = best >= 0 && gaps[best] >= 3 ? `<span class="tag ok">Modell sieht ${cols[best]} ${fmt(gaps[best],0)} Punkte höher als ${P ? "Pinnacle" : "DraftKings"}: Quote ${fmt(pick(ref.o)[best])} statt fair ${fmt(100/pModel[best])}</span>`
+    : `<span class="tag">Modell und Markt liegen nah beieinander (unter 3 Punkte)</span>`;
+  const tline = P && P.tot && P.tot.over ? `<p class="sub">Pinnacle Über/Unter ${fmt(P.tot.line,1)}: Über ${fmt(P.tot.over)}, Unter ${fmt(P.tot.under)} · fair Über ${fmt(fairOf([P.tot.over, P.tot.under])[0],0)} %</p>` : "";
+  return `<h3>Quotenvergleich</h3><table><thead class="single"><tr class="c"><th class="l"></th>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>
+    ${row("Pinnacle", P)}${row(D ? (D.prov || "DraftKings") : "", D)}${mrow}</tbody></table>${tline}
+    <p class="sub note">${note} Pinnacle gilt als schärfster Buchmacher der Welt, seine fairen Prozente sind die beste Markt-Schätzung. Liegt das Modell deutlich darüber, ist das ein echtes Signal, kein Beweis.</p>`;
+}
+
 /* ===================== BEST OF THE DAY ===================== */
-const BEST = (() => { const d = {win:"24h", order:"time", n:20, qmin:1.3, qmax:3.0, qd:1, sports:["Fußball","Tennis","Basketball","Eishockey","Handball"]};
+const BEST = (() => { const d = {win:"24h", order:"time", n:20, qmin:1.3, qmax:3.0, qd:1, sports:["Fußball","Tennis","Basketball","Eishockey","Handball","Football (NFL)"]};
   try{ return {...d, ...JSON.parse(localStorage.getItem("tb_best") || "{}")}; }catch(e){ return d; } })();
 const saveBest = () => { try{ localStorage.setItem("tb_best", JSON.stringify(BEST)); }catch(e){} };
 const DEF_BASE = {"1":45,"X":26,"2":29,"1X":71,"X2":55,"12":74,"O15":75,"O25":52,"U25":48,"U35":70,"BY":52,"BN":48,"WH":58,"WA":42,"WB":45,"H60":45,"D60":22,"A60":33,"O55":50,"BT":70};
-const SPORT_ICON = {"Fußball":"⚽","Länderspiel":"⚽","Tennis":"🎾","Basketball":"🏀","Eishockey":"🏒","Handball":"🤾"};
+const SPORT_ICON = {"Fußball":"⚽","Länderspiel":"⚽","Tennis":"🎾","Basketball":"🏀","Eishockey":"🏒","Handball":"🤾","Football (NFL)":"🏈"};
 function dayRange(win){
   const now = new Date();
   if(win === "24h"){ const e = new Date(now.getTime() + 24*36e5); return [now.toISOString(), e.toISOString()]; }
@@ -3089,7 +3148,7 @@ function bestCands(){
   try{ // Tennis
     if(TN && TN.fixtures) for(const f of TN.fixtures){ if(!inDay(f.start)) continue;
       push("Tennis", "tn|"+f.key, `${f.a} – ${f.b}`, f.start, f.q ?? 3, [{k:"WA", lab:`${f.a} gewinnt`, p:f.pm}, {k:"WB", lab:`${f.b} gewinnt`, p:100-f.pm}],
-        k_ => { const r = realOdds(k_, f.a, f.b); if(!r.b365 && !r.iw){ const v = k_==="WA" ? (f.xa||f.oa) : (f.xb||f.ob); if(v) r.mk = v; } return r; }); }
+        k_ => { const r = realOdds(k_ === "WA" ? "WH" : k_, f.a, f.b); if(!r.b365 && !r.iw){ const v = k_==="WA" ? (f.xa||f.oa) : (f.xb||f.ob); if(v) r.mk = v; } return r; }); }
     if(!TN || !TN.fixtures) BEST_DIAG.missing.push("Tennis");
   }catch(e){ BEST_DIAG.err.push("Tennis: " + e.message); }
   try{ // Basketball, Eishockey, Handball
@@ -3107,8 +3166,8 @@ function bestList(){
   const base = {}; for(const c of C){ const k = c.sport+"|"+c.k; (base[k] = base[k] || []).push(c.p); }
   for(const c of C){
     const arr = base[c.sport+"|"+c.k], b = arr.length >= 6 ? arr.reduce((s,x) => s+x, 0)/arr.length : (DEF_BASE[c.k] ?? 50);
-    const bo = c.o.b365 || c.o.iw || c.o.mk || null;
-    c.src = c.o.b365 ? "bet365" : c.o.iw ? "Interwetten" : c.o.mk ? "Markt" : "fair";
+    const bo = c.o.b365 || c.o.iw || c.o.pin || c.o.dk || c.o.mk || null;
+    c.src = c.o.b365 ? "bet365" : c.o.iw ? "Interwetten" : c.o.pin ? "Pinnacle" : c.o.dk ? "DraftKings" : c.o.mk ? "Markt" : "fair";
     c.quote = bo || 100/c.p; c.base = b;
     c.edge = bo ? c.p - 100/bo : null; c.lift = c.p - b;
     c.score = c.edge != null ? c.edge : c.lift * 0.8;
@@ -3156,7 +3215,8 @@ function bindBest(){
   $("#bf-min").innerHTML = opt([1.1,1.2,1.3,1.4,1.5,1.6,1.8,2.0,2.5], BEST.qmin, v => fmt(v));
   $("#bf-max").innerHTML = opt([1.5,1.8,2.0,2.5,3.0,4.0,5.0,8.0,15.0], BEST.qmax, v => fmt(v));
   $("#bf-q").innerHTML = opt([0,1,2,3], BEST.qd, v => ["○○○ alle","●○○","●●○","●●●"][v]);
-  $("#bf-sp").innerHTML = ["Fußball","Tennis","Basketball","Eishockey","Handball"].map(s => `<button type="button" class="chip" aria-pressed="${BEST.sports.includes(s)}" data-v="${s}">${SPORT_ICON[s]} ${s}</button>`).join("");
+  if(!BEST.sports.includes("Football (NFL)")) BEST.sports.push("Football (NFL)");
+  $("#bf-sp").innerHTML = ["Fußball","Tennis","Basketball","Eishockey","Handball","Football (NFL)"].map(s => `<button type="button" class="chip" aria-pressed="${BEST.sports.includes(s)}" data-v="${s}">${SPORT_ICON[s]} ${s}</button>`).join("");
   const set = (k, v) => { BEST[k] = v; saveBest(); renderBest(); };
   $("#bf-day").addEventListener("change", e => set("win", e.target.value));
   $("#bf-n").addEventListener("change", e => set("n", +e.target.value));
@@ -3295,16 +3355,16 @@ function openStatus(){
 }
 
 /* --- Umschalten Fußball / Tennis / weitere --- */
-let SPORT = (() => { if(location.hash === "#tennis") return "tn"; const hs = location.hash.slice(1); if(["basketball","eishockey","handball","rueckblick"].includes(hs)) return hs==="eishockey" ? "ice-hockey" : hs==="rueckblick" ? "rv" : hs; try{ return localStorage.getItem("tb_sport") || "fb"; }catch(e){ return "fb"; } })();
+let SPORT = (() => { if(location.hash === "#tennis") return "tn"; const hs = location.hash.slice(1); if(["basketball","eishockey","handball","rueckblick","nfl"].includes(hs)) return hs==="eishockey" ? "ice-hockey" : hs==="rueckblick" ? "rv" : hs==="nfl" ? "american-football" : hs; try{ return localStorage.getItem("tb_sport") || "fb"; }catch(e){ return "fb"; } })();
 function setSport(s){
   SPORT = s; try{ localStorage.setItem("tb_sport", s); }catch(e){}
   document.querySelectorAll(".sport button").forEach(b => b.setAttribute("aria-selected", b.dataset.sport===s));
-  const LBL = {fb:"Fußball", tn:"Tennis", basketball:"Basketball", "ice-hockey":"Eishockey", handball:"Handball", rv:"Rückblick"};
+  const LBL = {fb:"Fußball", tn:"Tennis", basketball:"Basketball", "ice-hockey":"Eishockey", handball:"Handball", "american-football":"Football (NFL)", rv:"Rückblick"};
   $("#fb").hidden = s!=="fb"; $("#tn").hidden = s!=="tn"; $("#ms").hidden = !MS_ICON[s]; $("#rv").hidden = s!=="rv";
   if(s==="rv") loadRV();
   $("#sport-label").textContent = LBL[s] || "";
   document.title = `Tendenz-Board ${LBL[s] || ""}`;
-  history.replaceState(null, "", s==="fb" ? location.pathname + location.search : "#" + ({tn:"tennis", "ice-hockey":"eishockey", rv:"rueckblick"}[s] || s));
+  history.replaceState(null, "", s==="fb" ? location.pathname + location.search : "#" + ({tn:"tennis", "ice-hockey":"eishockey", rv:"rueckblick", "american-football":"nfl"}[s] || s));
   if(MS_ICON[s]){ MS.sport = s; renderMS(); }
   $("#meta").hidden = s!=="fb";
   if(s==="tn") renderTennis();

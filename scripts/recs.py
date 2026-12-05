@@ -161,6 +161,31 @@ def candidates(D, now):
     return C
 
 
+def attach_market(C, data_dir):
+    """Fehlende Quoten aus Pinnacle bzw. DraftKings ergänzen, damit der Vorteil gegen den echten Markt gemessen wird."""
+    import sharp
+    s = load(Path(data_dir) / "sharp.json", {})
+    pidx, didx = sharp.Index(s.get("pin", [])), sharp.Index(s.get("dk", []))
+    for c in C:
+        if c.get("odds"):
+            continue
+        for idx, src in ((pidx, "Pinnacle"), (didx, "DraftKings")):
+            e, flip = idx.find(c["start"], c["h"], c["a"])
+            if not e or not e.get("ml"):
+                continue
+            ml = e["ml"]
+            hh, dd, aa = (ml[2], ml[1], ml[0]) if flip else (ml[0], ml[1], ml[2])
+            tot = e.get("tot")
+            o = {"1": hh, "X": dd, "2": aa, "WH": hh, "WA": aa if c["sport"] != "Tennis" else aa, "WB": aa}.get(c["k"])
+            if c["sport"] == "Tennis" and c["k"] == "WA":
+                o = hh
+            if tot and tot[0] == 2.5:
+                o = o or {"O25": tot[1], "U25": tot[2]}.get(c["k"])
+            if o and o > 1.01:
+                c["odds"], c["src"] = round(o, 2), src
+                break
+
+
 def select(C, W, adj=None):
     base = {}
     for c in C:
@@ -329,7 +354,12 @@ def run(data_dir, now):
     items = {x["key"]: x for x in hist.get("items", []) if x.get("start", "")[:10] >= since}
     nowi = now.isoformat()
     adj = learn(list(items.values()), now)
-    current = {c["key"]: c for c in select(candidates(D, now), W, adj)}
+    C = candidates(D, now)
+    try:
+        attach_market(C, data_dir)
+    except Exception as ex:
+        log(f"Marktquoten nicht verfügbar: {ex}")
+    current = {c["key"]: c for c in select(C, W, adj)}
     stamp = now.isoformat(timespec="minutes")
     for k, c in current.items():
         old = items.get(k)

@@ -21,9 +21,11 @@ SPORTS = {
     "basketball": {"name": "Basketball", "hfa": 70, "k": 20, "pts_per_elo": 1 / 28, "sd": 12.0, "avg_total": 165.0},
     "ice-hockey": {"name": "Eishockey", "hfa": 35, "k": 12, "pts_per_elo": 1 / 160, "sd": 2.2, "avg_total": 5.8},
     "handball": {"name": "Handball", "hfa": 80, "k": 20, "pts_per_elo": 1 / 60, "sd": 5.5, "avg_total": 56.0},
+    "american-football": {"name": "Football (NFL)", "hfa": 48, "k": 20, "pts_per_elo": 1 / 25, "sd": 13.5, "avg_total": 45.0},
 }
 TOP = ("nba", "euroleague", "eurocup", "acb", "bbl", "lega a", "basketball champions", "nhl", "ice hockey league", "del", "shl",
-       "liiga", "khl", "national league", "extraliga", "champions hockey", "handball-bundesliga", "hbl", "ehf", "liqui moly", "starligue")
+       "liiga", "khl", "national league", "extraliga", "champions hockey", "handball-bundesliga", "hbl", "ehf", "liqui moly", "starligue", "nfl",
+       "germany - bundesliga", "european championships")
 BACKFILL_DAYS, BACKFILL_STEP = 90, 10
 DETAIL_BUDGET = 60
 
@@ -106,7 +108,7 @@ def nhl_week(day):
     return out
 
 
-ESPN_LG = {"basketball": ("basketball", "nba", "NBA"), "ice-hockey": ("hockey", "nhl", "NHL")}
+ESPN_LG = {"basketball": ("basketball", "nba", "NBA"), "ice-hockey": ("hockey", "nhl", "NHL"), "american-football": ("football", "nfl", "NFL")}
 
 
 def espn_day(sport, d):
@@ -131,7 +133,7 @@ def espn_day(sport, d):
     return out
 
 
-TSDB_SPORT = {"basketball": "Basketball", "ice-hockey": "Ice_Hockey", "handball": "Handball"}
+TSDB_SPORT = {"basketball": "Basketball", "ice-hockey": "Ice_Hockey", "handball": "Handball", "american-football": "American_Football"}
 
 
 def tsdb_day(sport, d):
@@ -344,6 +346,14 @@ def build(data_dir, now):
         league_tot = {}
         for p in pairs[-5000:]:
             league_tot.setdefault(p[3], []).append(p[2])
+        import sharp
+        pin = [x for x in load(data_dir / "sharp.json", {}).get("pin", []) if x["sport"] == sport and not x.get("youth")]
+        pidx = sharp.Index(pin)
+        have = sharp.Index([{"start": x["start"], "h": x["h"], "a": x["a"]} for x in sched])
+        sched = list(sched)
+        for x in pin:
+            if x["start"] >= now.isoformat() and not have.find(x["start"], x["h"], x["a"])[0]:
+                sched.append({**_std(f"pin{x['id']}", x["start"], x.get("group", ""), x["league"], x["h"], x["a"], "notstarted", src="pinnacle")})
         games = []
         for e in sorted(sched, key=lambda x: x["start"]):
             if e["start"] < now.isoformat():
@@ -366,6 +376,28 @@ def build(data_dir, now):
             else:
                 exp_h = exp_a = base_tot / 2
             margin = slope * dr
+            basis = f"Elo ({min(nh, na)}+ Spiele)" if q else "keine Daten"
+            pm, flip = pidx.find(e["start"], e["h"], e["a"])
+            prow = None
+            if pm and pm.get("ml") and pm["ml"][0] and pm["ml"][2]:
+                ml = [pm["ml"][2], pm["ml"][0]] if flip else [pm["ml"][0], pm["ml"][2]]
+                mp = sharp.novig(ml)[0]
+                sp = pm.get("sp"); tot = pm.get("tot")
+                mm = (sp[0] if flip else -sp[0]) if sp and sp[0] is not None else None
+                if q >= 2:
+                    p_home = (p_home + mp) / 2; basis += " + Pinnacle-Markt"
+                    if mm is not None: margin = (margin + mm) / 2
+                else:
+                    p_home, q, basis = mp, 2, "Pinnacle-Markt"
+                    if mm is not None: margin = mm
+                if tot and tot[0]:
+                    T = (exp_h + exp_a + tot[0]) / 2 if basis.startswith("Elo") else tot[0]
+                    if sport == "ice-hockey":
+                        s = 0.5 + (p_home - 0.5) * 0.45
+                        exp_h, exp_a = T * s, T * (1 - s)
+                    else:
+                        exp_h, exp_a = (T + margin) / 2, (T - margin) / 2
+                prow = [ml[0], ml[1], tot[0] if tot else None, (tot[1] if tot else None), (tot[2] if tot else None), mm]
             form = lambda tid, k=5: "".join("S" if x[3] > x[4] else "N" if x[3] < x[4] else "U" for x in hist.get(tid, [])[-k:])
             last = lambda tid, k=6: hist.get(tid, [])[-k:][::-1]
             h2h = [x for x in hist.get(h, []) if nkey(x[2]) == a][-5:][::-1]
@@ -375,7 +407,7 @@ def build(data_dir, now):
                           "fh": form(h), "fa": form(a), "fhh": "".join("S" if x[3] > x[4] else "N" if x[3] < x[4] else "U" for x in Hh[-5:]),
                           "faa": "".join("S" if x[3] > x[4] else "N" if x[3] < x[4] else "U" for x in Aa[-5:]),
                           "hfor": hf, "hag": hag, "afor": af, "aag": aag, "lh": last(h), "la": last(a), "h2h": h2h,
-                          "top": any(w in e["comp"].lower() for w in TOP),
+                          "top": any(w in e["comp"].lower() for w in TOP), "basis": basis, "pin": prow,
                           "url": f"https://www.sofascore.com/{e['slug']}/{e['cid']}" if e.get("slug") and e.get("cid") else None})
             all_events.append(e)
         # Teamübersicht: alle Teams mit Spielen in den letzten 120 Tagen

@@ -476,6 +476,19 @@ def run(data_dir, now, meta, hours_since):
     for e in fx_cache.get("events", []):
         e = {**e, "lv": "ATP/WTA", "src": "odds_api"}
         all_events.append(e); seen.add(pkey(e, e["a"], e["b"]))
+    try:
+        pin = [x for x in json.loads((data_dir / "sharp.json").read_text(encoding="utf-8")).get("pin", []) if x["sport"] == "tennis"]
+    except Exception:
+        pin = []
+    for x in pin:
+        lg = x["league"]
+        if "/" in x["h"] or "utr" in lg.lower() or not x.get("ml"):
+            continue
+        tr_, lv = level_of(lg)
+        if re.search(r"\bwomen\b|wta", lg, re.I):
+            tr_ = "wta"
+        ext.setdefault("events", []).append({"tour": tr_, "lv": lv, "title": re.sub(r"\s+-\s+.*$", "", lg), "start": x["start"], "sf": None,
+                                             "a": x["h"], "b": x["a"], "oa": x["ml"][0], "ob": x["ml"][2], "src": "pinnacle"})
     for e in ext.get("events", []):
         if e["start"] < now.isoformat():
             continue

@@ -107,7 +107,9 @@ def write_status():
               ("Tennis", "[Tennis]", "Tennis übersprungen"),
               ("bet365 / Interwetten (Odds-API.io)", "Spiele mit bet365", "Buchmacher-Quoten übersprungen"),
               ("ESPN (Europacup, Aufstellungen, Presse)", "ESPN-Spielberichte", "ESPN Spielbericht"),
-              ("Rückblick (Empfehlungen)", "[Rückblick]", "Rückblick übersprungen")]
+              ("Rückblick (Empfehlungen)", "[Rückblick]", "Rückblick übersprungen"),
+              ("Pinnacle (Spielplan und Quoten)", "Pinnacle soccer:", "Marktquoten übersprungen"),
+              ("DraftKings über ESPN", "ESPN/DraftKings:", "Marktquoten übersprungen")]
     out = {}
     for name, ok_word, bad_word in checks:
         bad = [l for l in lines if bad_word in l]
@@ -745,6 +747,13 @@ def main():
             fn()
         except Exception as e:
             log(f"{name} übersprungen: {e}")
+
+    # 4b) Marktquoten Pinnacle und DraftKings (siehe sharp.py), vor allen Bewertungen
+    try:
+        import sharp
+        sharp.run(DATA, NOW, hours_since)
+    except Exception as e:
+        log(f"Marktquoten übersprungen: {e}")
 
     # 5) Weltweiter Spielplan (siehe allgames.py), dann Länderspiele, dann Bewertung aller Spiele
     try:

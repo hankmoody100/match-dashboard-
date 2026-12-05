@@ -113,3 +113,13 @@ Das gilt für die offiziellen Empfehlungen und für Best of the Day.
 ## iPhone / Handy
 Unter 700 px Breite werden breite Tabellen zu Karten, Filter sind eingeklappt, Spielblätter kommen von unten,
 Best of the Day und Schein sind Knöpfe unten. Als App: Safari → Teilen → „Zum Home-Bildschirm“ (eigenes Symbol, Vollbild).
+
+## Marktquoten (scripts/sharp.py)
+Pinnacle (öffentliche Gast-Schnittstelle): Spielplan und Quoten für Fußball (rund 1.300 Spiele, 245 Ligen), Tennis, Basketball,
+Eishockey, Handball und NFL. DraftKings-Quoten über ESPN für Top-Ligen, NBA, NHL und NFL. Alle 30 Minuten.
+Spiele ohne eigene Daten werden über die fairen Pinnacle-Wahrscheinlichkeiten bewertet, sonst halb Modell, halb Markt.
+Empfehlungen und Best of the Day messen den Vorteil gegen diese Quoten. Spielblätter zeigen einen Quotenvergleich.
+
+## Quellen-Test (.github/workflows/probe.yml)
+Unter „Actions“ → „Quellen-Test“ → „Run workflow“ prüft, welche Zusatzquellen von GitHub aus erreichbar sind.
+Stand 05.12.2026 gesperrt: Sofascore, Reddit, Bluesky, FotMob, Flashscore, NBA-Datei. Ersatz: Pinnacle, ESPN, TheSportsDB.
