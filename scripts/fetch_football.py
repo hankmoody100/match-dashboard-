@@ -753,7 +753,9 @@ def main():
         import sharp
         sharp.run(DATA, NOW, hours_since)
     except Exception as e:
+        import traceback
         log(f"Marktquoten übersprungen: {e}")
+        log(traceback.format_exc()[-600:])
 
     # 5) Weltweiter Spielplan (siehe allgames.py), dann Länderspiele, dann Bewertung aller Spiele
     try:

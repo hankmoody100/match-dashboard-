@@ -44,19 +44,26 @@ def pinnacle():
     out = []
     for sid, sport in SPORTS.items():
         try:
-            mu = requests.get(f"{PIN}/sports/{sid}/matchups?withSpecials=false", headers=UA, timeout=40).json()
-            mk = requests.get(f"{PIN}/sports/{sid}/markets/straight?primaryOnly=false", headers=UA, timeout=60).json()
+            r1 = requests.get(f"{PIN}/sports/{sid}/matchups?withSpecials=false", headers=UA, timeout=40)
+            r2 = requests.get(f"{PIN}/sports/{sid}/markets/straight?primaryOnly=false", headers=UA, timeout=60)
+            mu, mk = r1.json(), r2.json()
+            if not isinstance(mk, list):            # Rückfall: nur Hauptmärkte
+                r2 = requests.get(f"{PIN}/sports/{sid}/markets/straight?primaryOnly=true", headers=UA, timeout=60)
+                mk = r2.json()
         except Exception as e:
             log(f"Pinnacle {sport}: {e}")
             continue
+        if not isinstance(mu, list) or not isinstance(mk, list):
+            log(f"Pinnacle {sport}: unerwartete Antwort (Status {r1.status_code}/{r2.status_code}): {str(mu if not isinstance(mu, list) else mk)[:160]}")
+            continue
         prices = {}
         for m in mk:
-            if m.get("period") != 0 or m.get("isAlternate"):
+            if not isinstance(m, dict) or m.get("period") != 0 or m.get("isAlternate"):
                 continue
             prices.setdefault(m["matchupId"], []).append(m)
         n = 0
         for x in mu:
-            if x.get("type") != "matchup" or x.get("parentId") or x.get("isLive"):
+            if not isinstance(x, dict) or x.get("type") != "matchup" or x.get("parentId") or x.get("isLive"):
                 continue
             ps = {p.get("alignment"): p.get("name") for p in x.get("participants", [])}
             if not ps.get("home") or not ps.get("away"):
@@ -65,7 +72,7 @@ def pinnacle():
             e = {"sport": sport, "id": x["id"], "start": x["startTime"].replace("Z", "+00:00"), "league": lg.get("name", ""), "group": lg.get("group", ""),
                  "h": ps["home"], "a": ps["away"], "youth": bool(YOUTH.search(lg.get("name", "") + " " + ps["home"] + " " + ps["away"]))}
             for m in prices.get(x["id"], []):
-                pr = {p["designation"]: p for p in m.get("prices", [])}
+                pr = {p["designation"]: p for p in (m.get("prices") or []) if isinstance(p, dict) and "designation" in p}
                 if m["type"] == "moneyline":
                     e["ml"] = [dec((pr.get("home") or {}).get("price")), dec((pr.get("draw") or {}).get("price")), dec((pr.get("away") or {}).get("price"))]
                 elif m["type"] == "total" and "over" in pr:
@@ -90,17 +97,19 @@ def espn_dk(now):
         for ev in j.get("events", []):
             c = (ev.get("competitions") or [{}])[0]
             od = (c.get("odds") or [None])[0]
-            if not od:
+            if not isinstance(od, dict):
                 continue
             tm = {t.get("homeAway"): t for t in c.get("competitors", [])}
             if "home" not in tm or "away" not in tm:
                 continue
-            ml = lambda side: (od.get(f"{side}TeamOdds") or {}).get("moneyLine")
-            draw = (od.get("drawOdds") or {}).get("moneyLine")
+            g = lambda k: od.get(k) if isinstance(od.get(k), dict) else {}
+            ml = lambda side: g(f"{side}TeamOdds").get("moneyLine")
+            draw = g("drawOdds").get("moneyLine")
+            prov = od.get("provider") if isinstance(od.get("provider"), dict) else {}
             out.append({"lg": lg, "start": ev.get("date", "").replace("Z", ":00+00:00") if len(ev.get("date", "")) == 17 else ev.get("date", ""),
                         "h": tm["home"]["team"].get("displayName", ""), "a": tm["away"]["team"].get("displayName", ""),
                         "ml": [dec(ml("home")), dec(draw), dec(ml("away"))], "ou": od.get("overUnder"), "sp": od.get("spread"),
-                        "prov": (od.get("provider") or {}).get("name", "DraftKings")})
+                        "prov": prov.get("name", "DraftKings")})
     log(f"ESPN/DraftKings: {len(out)} Spiele mit Quoten")
     return out
 
