@@ -87,14 +87,17 @@ def pinnacle():
 
 def espn_dk(now):
     out = []
-    span = f"{now:%Y%m%d}-{(now + dt.timedelta(days=4)):%Y%m%d}"
+    evs = []
     for sp, lg in ESPN:
-        try:
-            j = requests.get(f"https://site.api.espn.com/apis/site/v2/sports/{sp}/{lg}/scoreboard", params={"dates": span, "limit": 400}, timeout=30).json()
-        except Exception as e:
-            log(f"ESPN {lg}: {e}")
-            continue
-        for ev in j.get("events", []):
+        for i in range(2):                          # ESPN schickt Quoten nur bei Abfrage einzelner Tage mit
+            d = (now + dt.timedelta(days=i)).strftime("%Y%m%d")
+            try:
+                j = requests.get(f"https://site.api.espn.com/apis/site/v2/sports/{sp}/{lg}/scoreboard", params={"dates": d, "limit": 300}, timeout=30).json()
+                evs += [(lg, ev) for ev in j.get("events", [])]
+            except Exception as e:
+                log(f"ESPN {lg} {d}: {e}")
+    for lg, ev in evs:
+        if True:
             c = (ev.get("competitions") or [{}])[0]
             od = (c.get("odds") or [None])[0]
             if not isinstance(od, dict):
