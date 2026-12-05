@@ -3417,29 +3417,32 @@ function plGames(){
 }
 const plCols = () => Object.fromEntries((PLD.pcols || []).map((k,i) => [k,i]));
 const poisAtLeast = (l, k) => { let p = 0, t = Math.exp(-l); for(let i=0;i<k;i++){ p += t; t *= l/(i+1); } return 1 - p; };
+// negative Binomialverteilung (streut stärker als Poisson, passt besser zu Schüssen, Ecken, Karten)
+const nbAtLeast = (m, k, r) => { if(!(m > 0)) return 0; const q = r/(r+m); let t = Math.pow(q, r), p = 0; for(let i=0;i<k;i++){ p += t; t *= (i+r)/(i+1)*(1-q); } return Math.max(0, 1 - p); };
 function plPlayers(g, side){
   const T = PLD.teams[side==="h" ? g.th : g.ta], O = PLD.teams[side==="h" ? g.ta : g.th], C = plCols(); if(!T) return [];
   const lam = side==="h" ? g.lh : g.la, tg = Math.max(T.goals / Math.max(T.g,1), .6);
   // Angriffswert je Spieler: halb echte Tore, halb Torgefahr aus Schüssen (aufs Tor 0,30, daneben 0,03)
   const val = r => .5*r[C.g] + .5*(.30*r[C.sot] + .03*Math.max(r[C.sh]-r[C.sot], 0));
   let A = 0; for(const r of T.players) A += val(r); A = Math.max(A, .5);
+  const noShots = !(T.sh > 0), mPl = A / Math.max(T.g,1) / 11, K = 4;     // Schrumpfung kleiner Stichproben Richtung Teamschnitt
   return T.players.map(r => {
     const games90 = Math.max(r[C.st] + .35*r[C.sub], .5);
     const avail = Math.min(r[C.recent] / Math.min(5, T.g), 1);          // in den letzten Spielen dabei?
     const role = (r[C.st] + .3*r[C.sub]) / Math.max(r[C.apps], 1);       // Startelf-Anteil
     const e = avail * role;                                               // erwarteter Einsatzanteil
-    const share = val(r) / games90 / (A / Math.max(T.g,1));               // Anteil an den Teamtoren je Einsatz
+    const share = (val(r) + K*mPl) / (games90 + K) / (A / Math.max(T.g,1)); // Anteil an den Teamtoren je Einsatz (geschrumpft)
     const lg = Math.max(0, lam * share * e);
     const lg5 = r[C.lg5] || [], gl5 = lg5.reduce((a,b)=>a+b,0);
     let streak = 0; for(let i=lg5.length-1;i>=0 && lg5[i]>0;i--) streak++;
-    const run = gl5 >= 3 || streak >= 3 || (streak >= 2 && gl5 >= 2);
-    const shp = r[C.sh] / games90, sotp = r[C.sot] / games90, ctx = Math.sqrt(lam / tg);
+    const run = gl5 >= 4 || streak >= 3 || (gl5 >= 3 && streak >= 1);
+    const shp = r[C.sh] / games90, sotp = r[C.sot] / games90, ctx = Math.min(1.3, Math.max(.75, Math.pow(lam / tg, .4)));
     const lsh = shp * e * ctx, lsot = sotp * e * ctx;
-    const ycr = r[C.yc] / games90, fcp = r[C.fc] / games90;
+    const ycr = (r[C.yc] + 5*.17) / (games90 + 5), fcp = r[C.fc] / games90;
     const cardCtx = O ? Math.sqrt(((T.yc||2) + (O.yc||2)) / 4.2) * (Math.abs(g.lh - g.la) < .45 ? 1.06 : 1) : 1;
     const yrate = (.7*ycr + .3*(fcp * .13)) * e * cardCtx;                // Karten je Spiel, zum Teil aus der Foulzahl
     return {r, team: side==="h" ? g.h : g.a, opp: side==="h" ? g.a : g.h, e, pScore: 100*(1-Math.exp(-lg)), lg, run, gl5, lg5, streak,
-      shp, sotp, lsh, lsot, p1sh: 100*poisAtLeast(lsh,2), p2sh: 100*poisAtLeast(lsh,3), p1sot: 100*poisAtLeast(lsot,1),
+      shp, sotp, lsh, lsot, p1sh: 100*nbAtLeast(lsh,2,3), p2sh: 100*nbAtLeast(lsh,3,3), p1sot: 100*nbAtLeast(lsot,1,3), noShots,
       ycr, fcp, pYc: 100*(1-Math.exp(-yrate))};
   }).filter(x => x.e > .25);
 }
@@ -3455,11 +3458,11 @@ function renderPL(){
   const ev = g => "pl|" + g.id, evl = g => `${g.h} – ${g.a}`;
   if(PL.tab === "co"){
     $("#pl-lead").textContent = LL("Ecken: eigene Ecken je Spiel und zugelassene Ecken des Gegners gemittelt, plus leichter Heimvorteil. Karten: Gelbe je Spiel beider Teams, in engen Spielen etwas mehr. ", "Corners: own corners per game averaged with the opponent's corners conceded, plus a small home edge. Cards: yellows per game of both teams, slightly more in close games. ") + base;
-    const rows = games.filter(g => match(g)).map(g => {
+    const rows = games.filter(g => match(g) && PLD.teams[g.th].cf > 0 && PLD.teams[g.ta].cf > 0).map(g => {
       const H = PLD.teams[g.th], A = PLD.teams[g.ta];
       const ch = (H.cf + A.ca)/2 * 1.04, ca = (A.cf + H.ca)/2 * .96, ct = ch + ca;
       const yk = (H.yc + A.yc) * (Math.abs(g.lh - g.la) < .45 ? 1.06 : 1), fo = H.fo + A.fo;
-      const o = (l, k) => 100*poisAtLeast(l, k);
+      const o = (l, k) => 100*nbAtLeast(l, k, 10);
       const cell = (k, lab, p) => `<td class="n">${addBtn(ev(g), evl(g), g.start, "Fußball", k, lab, p)} ${Math.round(p)} %<br><span class="sub">${fmt(100/Math.max(p,1))}</span></td>`;
       return `<tr><td class="l">${plGameLabel(g)}</td><td class="n">${fmt(ch,1)} : ${fmt(ca,1)}<br><span class="sub">${LL("gesamt","total")} ${fmt(ct,1)}</span></td>
         ${cell("co85","Über 8,5 Ecken",o(ct,9))}${cell("co95","Über 9,5 Ecken",o(ct,10))}${cell("cou105","Unter 10,5 Ecken",100-o(ct,11))}
@@ -3478,11 +3481,11 @@ function renderPL(){
   let head, rows;
   if(PL.tab === "sc"){
     list = list.filter(o => o.x.pScore >= PL.min).sort((a,b) => b.x.pScore - a.x.pScore).slice(0, 150);
-    $("#pl-lead").textContent = LL("Chance, dass der Spieler trifft (jederzeit): Torerwartung seines Teams in diesem Spiel × sein Anteil an der Torgefahr je Einsatz (Tore und Schüsse) × erwarteter Einsatz (Startelf-Anteil, zuletzt dabei). 🔥 = Lauf (3+ Tore in den letzten 5 Einsätzen oder 3 Spiele in Folge getroffen). Elfmeterschützen und kurzfristige Ausfälle sind nicht berücksichtigt, Aufstellung prüfen. ", "Chance the player scores (anytime): his team's goal expectation in this game × his share of the threat per appearance (goals and shots) × expected involvement (starts, recent appearances). 🔥 = on a run (3+ goals in the last 5 appearances or scored in 3 in a row). Penalty takers and late absences are not included, check the line-up. ") + base;
+    $("#pl-lead").textContent = LL("Chance, dass der Spieler trifft (jederzeit): Torerwartung seines Teams in diesem Spiel × sein Anteil an der Torgefahr je Einsatz (Tore und Schüsse) × erwarteter Einsatz (Startelf-Anteil, zuletzt dabei). 🔥 = Lauf (4+ Tore in den letzten 5 Einsätzen, 3 Spiele in Folge getroffen oder 3 Tore inklusive des letzten Spiels). Elfmeterschützen und kurzfristige Ausfälle sind nicht berücksichtigt, Aufstellung prüfen. ", "Chance the player scores (anytime): his team's goal expectation in this game × his share of the threat per appearance (goals and shots) × expected involvement (starts, recent appearances). 🔥 = on a run (4+ goals in the last 5 appearances, scored in 3 in a row, or 3 goals including the last game). Penalty takers and late absences are not included, check the line-up. ") + base;
     head = `<th class="l">Spieler</th><th class="l">Spiel</th><th>Trifft</th><th>Tore / Einsätze</th><th>Schüsse je Spiel</th><th class="l">Letzte 5</th>`;
     rows = list.map(o => `<tr><td class="l">${name(o)}</td><td class="l">${when(o)}</td>${pc(o,"sc","trifft",o.x.pScore)}<td class="n">${o.x.r[C.g]} / ${o.x.r[C.apps]}<br><span class="sub">${o.x.r[C.st]} ${LL("Startelf","starts")}</span></td><td class="n">${fmt(o.x.shp,1)}<br><span class="sub">${LL("aufs Tor","on target")} ${fmt(o.x.sotp,1)}</span></td><td class="l">${last5(o.x.lg5)}</td></tr>`);
   } else if(PL.tab === "sh"){
-    list = list.filter(o => o.x.p1sh >= PL.min).sort((a,b) => b.x.lsh - a.x.lsh).slice(0, 150);
+    list = list.filter(o => !o.x.noShots && o.x.p1sh >= PL.min).sort((a,b) => b.x.lsh - a.x.lsh).slice(0, 150);
     $("#pl-lead").textContent = LL("Erwartete Schüsse in diesem Spiel: Schüsse je Einsatz × erwarteter Einsatz × Angriffsstärke des Teams heute im Vergleich zum Schnitt. Chancen aus der Poisson-Verteilung. ", "Expected shots in this game: shots per appearance × expected involvement × the team's attacking strength today versus its average. Chances from the Poisson distribution. ") + base;
     head = `<th class="l">Spieler</th><th class="l">Spiel</th><th>Erw. Schüsse</th><th>2+ Schüsse</th><th>3+ Schüsse</th><th>1+ aufs Tor</th><th>Saison je Spiel</th>`;
     rows = list.map(o => `<tr><td class="l">${name(o)}</td><td class="l">${when(o)}</td><td class="n"><b>${fmt(o.x.lsh,1)}</b><br><span class="sub">${LL("aufs Tor","on target")} ${fmt(o.x.lsot,1)}</span></td>${pc(o,"sh2","2+ Schüsse",o.x.p1sh)}${pc(o,"sh3","3+ Schüsse",o.x.p2sh)}${pc(o,"sot1","1+ Schuss aufs Tor",o.x.p1sot)}<td class="n">${fmt(o.x.shp,1)}<br><span class="sub">${o.x.r[C.sh]} in ${o.x.r[C.apps]}</span></td></tr>`);

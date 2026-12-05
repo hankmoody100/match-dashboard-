@@ -128,7 +128,7 @@ Stand 05.12.2026 gesperrt: Sofascore, Reddit, Bluesky, FotMob, Flashscore, NBA-D
 
 Eigene Rubrik oben in der Sportleiste. Daten: `scripts/players.py` liest ESPN-Spielberichte der Saison (Premier League, Bundesliga, La Liga, Serie A, Ligue 1, österreichische Bundesliga, Eredivisie, Primeira Liga, Champions League, Europa League, Conference League) und schreibt `data/players.json` (Rohdaten in `data/players_raw.json`). Abgeschlossene Spieltage werden nur einmal abgefragt; der Aufbau der ganzen Saison dauert einige Läufe.
 
-- Torschützen: Torerwartung des Teams im Spiel × Anteil des Spielers an der Torgefahr (Tore und Schüsse) × erwarteter Einsatz. 🔥 = Lauf (3+ Tore in den letzten 5 Einsätzen oder 3 Spiele in Folge getroffen).
+- Torschützen: Torerwartung des Teams im Spiel × Anteil des Spielers an der Torgefahr (Tore und Schüsse) × erwarteter Einsatz. 🔥 = Lauf (4+ Tore in den letzten 5 Einsätzen, 3 Spiele in Folge getroffen oder 3 Tore inklusive des letzten Spiels).
 - Schüsse: erwartete Schüsse und Schüsse aufs Tor, Chancen für 2+ / 3+ Schüsse und 1+ aufs Tor.
 - Gelbe Karten: eigene Kartenquote und Fouls je Spiel, Kartenschnitt beider Teams, enge Spiele etwas höher.
 - Ecken & Karten je Spiel: Ecken für und gegen je Team, Über/Unter-Linien für Ecken und Gelbe.
