@@ -15,7 +15,8 @@ LEAGUES = {"eng.1": "Premier League", "ger.1": "Bundesliga", "esp.1": "La Liga",
            "aut.1": "Bundesliga (AUT)", "ned.1": "Eredivisie", "por.1": "Primeira Liga", "uefa.champions": "Champions League",
            "uefa.europa": "Europa League", "uefa.europa.conf": "Conference League"}
 B = "https://site.api.espn.com/apis/site/v2/sports/soccer"
-BUDGET = 140
+BUDGET = 160
+DAY_BUDGET = 320
 P_STATS = ("totalGoals", "totalShots", "shotsOnTarget", "foulsCommitted", "foulsSuffered", "yellowCards", "redCards", "goalAssists")
 T_STATS = ("wonCorners", "foulsCommitted", "yellowCards", "totalShots", "shotsOnTarget")
 
@@ -64,17 +65,36 @@ def collect(data_dir, now):
     except Exception:
         raw = {"games": {}}
     games = raw["games"]
-    span = f"{season_start(now):%Y%m%d}-{now:%Y%m%d}"
-    todo = []
-    for lg in LEAGUES:
-        try:
-            j = requests.get(f"{B}/{lg}/scoreboard", params={"dates": span, "limit": 1000}, timeout=40).json()
-        except Exception as e:
-            log(f"{lg}: {e}")
-            continue
-        for ev in j.get("events", []):
-            if ((ev.get("status") or {}).get("type") or {}).get("completed") and ev["id"] not in games:
-                todo.append((ev.get("date", ""), lg, ev["id"]))
+    scanned = raw.setdefault("scanned", {})
+    todo, calls = [], 0
+    days = []
+    d = now.date()
+    while d >= season_start(now):
+        days.append(d)
+        d -= dt.timedelta(days=1)
+    for day in days:  # neueste Tage zuerst, abgeschlossene Tage nur einmal
+        for lg in LEAGUES:
+            key = f"{day:%Y%m%d}"
+            done_l = scanned.setdefault(lg, [])
+            if key in done_l or calls >= DAY_BUDGET:
+                continue
+            calls += 1
+            try:
+                j = requests.get(f"{B}/{lg}/scoreboard", params={"dates": key}, timeout=30).json()
+            except Exception as e:
+                log(f"{lg} {key}: {e}")
+                continue
+            open_games = False
+            for ev in j.get("events", []):
+                if ((ev.get("status") or {}).get("type") or {}).get("completed"):
+                    if ev["id"] not in games:
+                        todo.append((ev.get("date", ""), lg, ev["id"]))
+                else:
+                    open_games = True
+            if day < now.date() - dt.timedelta(days=1) and not open_games:
+                done_l.append(key)
+    seen = {t[2] for t in todo}
+    todo += [tuple(t) for t in raw.get("pending", []) if t[2] not in seen and t[2] not in games]
     todo.sort(reverse=True)
     done = 0
     for d, lg, eid in todo[:BUDGET]:
@@ -86,9 +106,10 @@ def collect(data_dir, now):
                 done += 1
         except Exception as e:
             log(f"Spielbericht {eid}: {e}")
-        time.sleep(0.15)
+        time.sleep(0.1)
+    raw["pending"] = [list(t) for t in todo[BUDGET:]]
     raw_p.write_text(json.dumps(raw, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    log(f"{done} neue Spielberichte, {len(games)} gesamt, noch offen {max(0, len(todo) - BUDGET)}")
+    log(f"{done} neue Spielberichte, {len(games)} gesamt, {calls} Spieltage abgefragt, noch offen {len(raw['pending'])}")
     return raw
 
 
