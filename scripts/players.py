@@ -1,116 +1,138 @@
-"""Spielerwerte der Top-5-Ligen (Understat): Tore, xG, Schüsse, Minuten, Gelbe Karten, dazu die letzten Spiele
-der torgefährlichsten Spieler (für „Lauf“: Tore in den letzten 5 Spielen, Serie mit Tor).
-Saisonwerte alle 12 Stunden, Spielerverläufe für bis zu 160 Spieler einmal täglich. Ergebnis: data/players.json
+"""Spielerwerte aus ESPN-Spielberichten: Tore, Schüsse, Schüsse aufs Tor, Fouls, Karten je Spieler und Spiel,
+dazu Ecken, Fouls und Karten je Team. Grundlage der Rubrik „Spieler“ (Torschützen mit Lauf, Schüsse, Karten, Ecken).
+
+Ablauf: Spielplan der Saison je Liga (eine Abfrage), dann Spielberichte noch nicht erfasster Spiele (höchstens
+BUDGET je Lauf, neueste zuerst). Rohdaten: data/players_raw.json. Für die Seite: data/players.json (je Team die Spieler).
 """
-import codecs
 import datetime as dt
 import json
-import re
 import time
 from pathlib import Path
 
 import requests
 
-UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
-LEAGUES = {"EPL": "E0", "Bundesliga": "D1", "La_liga": "SP1", "Serie_A": "I1", "Ligue_1": "F1"}
-KEEP = ("id", "player_name", "team_title", "games", "time", "goals", "xG", "npxG", "npg", "shots", "assists", "xA", "key_passes",
-        "yellow_cards", "red_cards", "position")
-LOG_BUDGET = 160
+LEAGUES = {"eng.1": "Premier League", "ger.1": "Bundesliga", "esp.1": "La Liga", "ita.1": "Serie A", "fra.1": "Ligue 1",
+           "aut.1": "Bundesliga (AUT)", "ned.1": "Eredivisie", "por.1": "Primeira Liga", "uefa.champions": "Champions League",
+           "uefa.europa": "Europa League", "uefa.europa.conf": "Conference League"}
+B = "https://site.api.espn.com/apis/site/v2/sports/soccer"
+BUDGET = 140
+P_STATS = ("totalGoals", "totalShots", "shotsOnTarget", "foulsCommitted", "foulsSuffered", "yellowCards", "redCards", "goalAssists")
+T_STATS = ("wonCorners", "foulsCommitted", "yellowCards", "totalShots", "shotsOnTarget")
 
 
 def log(*a):
     print("[Spieler]", *a, flush=True)
 
 
-def _xhr(path, referer):
-    r = requests.get(f"https://understat.com/{path}", headers={**UA, "X-Requested-With": "XMLHttpRequest", "Referer": referer}, timeout=30)
-    t = r.text.strip()
-    return r.json() if r.ok and t[:1] in "{[" else None
+def season_start(now):
+    return dt.date(now.year if now.month >= 7 else now.year - 1, 7, 15)
 
 
-def _page(url, var):
-    r = requests.get(url, headers=UA, timeout=30)
-    m = re.search(var + r"\s*=\s*JSON\.parse\('(.+?)'\)", r.text)
-    return json.loads(codecs.decode(m.group(1), "unicode_escape")) if m else None
-
-
-def season_year(now):
-    return now.year if now.month >= 7 else now.year - 1
-
-
-def fetch_players(lg, year):
-    url = f"https://understat.com/league/{lg}/{year}"
+def _num(v):
     try:
-        j = _xhr(f"getLeagueData/{lg}/{year}", url)
-        if j and j.get("players"):
-            return j["players"]
-    except Exception as e:
-        log(f"{lg} Schnittstelle: {e}")
-    try:
-        return _page(url, "playersData") or []
-    except Exception as e:
-        log(f"{lg} Seite: {e}")
-        return []
+        return float(v)
+    except (TypeError, ValueError):
+        return 0.0
 
 
-def fetch_matches(pid):
-    url = f"https://understat.com/player/{pid}"
+def parse_summary(j):
+    teams = {}
+    for t in (j.get("boxscore") or {}).get("teams", []):
+        name = (t.get("team") or {}).get("displayName")
+        st = {s.get("name"): _num(s.get("displayValue")) for s in t.get("statistics", [])}
+        if name:
+            teams[name] = [st.get(k, 0.0) for k in T_STATS]
+    rows = []
+    for ro in j.get("rosters", []) or []:
+        tn = (ro.get("team") or {}).get("displayName", "")
+        for p in ro.get("roster", []):
+            st = {s.get("name"): _num(s.get("value")) for s in (p.get("stats") or [])}
+            if not st.get("appearances") and not p.get("starter") and not p.get("subbedIn"):
+                continue
+            a = p.get("athlete") or {}
+            rows.append([a.get("id"), a.get("displayName"), tn, (p.get("position") or {}).get("abbreviation", ""),
+                         1 if p.get("starter") else 0, 1 if p.get("subbedIn") else 0, 1 if p.get("subbedOut") else 0]
+                        + [int(st.get(k, 0)) for k in P_STATS])
+    return teams, rows
+
+
+def collect(data_dir, now):
+    data_dir = Path(data_dir)
+    raw_p = data_dir / "players_raw.json"
     try:
-        j = _xhr(f"getPlayerData/{pid}", url)
-        if j and j.get("matches"):
-            return j["matches"]
+        raw = json.loads(raw_p.read_text(encoding="utf-8"))
     except Exception:
-        pass
-    try:
-        return _page(url, "matchesData") or []
-    except Exception:
-        return []
+        raw = {"games": {}}
+    games = raw["games"]
+    span = f"{season_start(now):%Y%m%d}-{now:%Y%m%d}"
+    todo = []
+    for lg in LEAGUES:
+        try:
+            j = requests.get(f"{B}/{lg}/scoreboard", params={"dates": span, "limit": 1000}, timeout=40).json()
+        except Exception as e:
+            log(f"{lg}: {e}")
+            continue
+        for ev in j.get("events", []):
+            if ((ev.get("status") or {}).get("type") or {}).get("completed") and ev["id"] not in games:
+                todo.append((ev.get("date", ""), lg, ev["id"]))
+    todo.sort(reverse=True)
+    done = 0
+    for d, lg, eid in todo[:BUDGET]:
+        try:
+            j = requests.get(f"{B}/{lg}/summary", params={"event": eid}, timeout=30).json()
+            teams, rows = parse_summary(j)
+            if rows:
+                games[eid] = {"d": d[:10], "lg": lg, "t": teams, "p": rows}
+                done += 1
+        except Exception as e:
+            log(f"Spielbericht {eid}: {e}")
+        time.sleep(0.15)
+    raw_p.write_text(json.dumps(raw, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    log(f"{done} neue Spielberichte, {len(games)} gesamt, noch offen {max(0, len(todo) - BUDGET)}")
+    return raw
 
 
-def run(data_dir, now, hours_since, force=False):
-    path = Path(data_dir) / "players.json"
-    try:
-        old = json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
-        old = {}
-    if not force and hours_since(old.get("t")) < 12:
-        return old
-    year = season_year(now)
-    out = {"t": now.isoformat(timespec="minutes"), "season": year, "leagues": {}, "form": old.get("form", {})}
-    for lg, code in LEAGUES.items():
-        ps = fetch_players(lg, year)
+def build(data_dir, now, raw):
+    """Je Team: Spieler mit Einsätzen, Startelf, Toren, Schüssen, Fouls, Karten und den letzten 5 Einsätzen."""
+    teams, players = {}, {}
+    for eid, g in sorted(raw["games"].items(), key=lambda kv: kv[1]["d"]):
+        lg = g["lg"]
+        names = list(g["t"].keys())
+        for tn, st in g["t"].items():
+            opp = [x for x in names if x != tn]
+            T = teams.setdefault(tn, {"lgs": set(), "g": 0, "cf": 0.0, "ca": 0.0, "fo": 0.0, "yc": 0.0, "sh": 0.0, "goals": 0, "dates": []})
+            T["lgs"].add(lg); T["g"] += 1; T["cf"] += st[0]; T["fo"] += st[1]; T["yc"] += st[2]; T["sh"] += st[3]; T["dates"].append(g["d"])
+            if opp:
+                T["ca"] += g["t"][opp[0]][0]
+        for r in g["p"]:
+            pid, name, tn = r[0], r[1], r[2]
+            P = players.setdefault((tn, pid), {"n": name, "t": tn, "pos": r[3], "apps": 0, "st": 0, "sub": 0, "g": 0, "sh": 0, "sot": 0, "fc": 0, "fs": 0, "yc": 0, "rc": 0, "a": 0, "log": []})
+            P["apps"] += 1; P["st"] += r[4]; P["sub"] += r[5]
+            for k, v in zip(("g", "sh", "sot", "fc", "fs", "yc", "rc", "a"), r[7:]):
+                P[k] += v
+            P["log"].append([g["d"], r[4], r[7], r[8]])
+            if tn in teams:
+                teams[tn]["goals"] += r[7]
+    out_t = {}
+    for tn, T in teams.items():
+        ps = [P for (t, _), P in players.items() if t == tn and P["apps"] >= 2]
+        last5 = sorted(T["dates"])[-5:]
         rows = []
-        for p in ps:
-            rows.append({k: p.get(k) for k in KEEP})
-        out["leagues"][code] = rows
-        log(f"{lg}: {len(rows)} Spieler")
-        time.sleep(0.6)
-    # Verlauf der torgefährlichsten Spieler (einmal täglich)
-    if force or hours_since(old.get("form_t")) >= 20:
-        cands = []
-        for code, rows in out["leagues"].items():
-            for p in rows:
-                try:
-                    t = float(p.get("time") or 0); xg = float(p.get("npxG") or 0) + float(p.get("xG") or 0) * 0
-                except ValueError:
-                    continue
-                if t >= 270:
-                    cands.append((xg / t * 90, p["id"]))
-        cands.sort(reverse=True)
-        form, n = {}, 0
-        for _, pid in cands[:LOG_BUDGET]:
-            ms = fetch_matches(pid)
-            n += 1
-            ms = sorted([m for m in ms if str(m.get("season")) == str(year)], key=lambda m: m.get("date", ""))[-8:]
-            if ms:
-                form[pid] = [[m.get("date", "")[:10], int(m.get("goals") or 0), round(float(m.get("xG") or 0), 2), int(m.get("shots") or 0),
-                              int(m.get("time") or 0), int(m.get("yellow") or 0)] for m in ms]
-            time.sleep(0.25)
-        if form:
-            out["form"], out["form_t"] = form, now.isoformat(timespec="minutes")
-        log(f"Verläufe: {len(form)} von {n} Spielern")
-    else:
-        out["form_t"] = old.get("form_t")
-    if any(out["leagues"].values()):
-        path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    return out
+        for P in ps:
+            app_dates = {x[0] for x in P["log"]}
+            recent = sum(1 for d in last5 if d in app_dates)
+            rows.append([P["n"], P["pos"], P["apps"], P["st"], P["sub"], P["g"], P["sh"], P["sot"], P["fc"], P["fs"], P["yc"], P["rc"], P["a"],
+                         recent, [x[2] for x in P["log"][-5:]], [x[3] for x in P["log"][-5:]]])
+        out_t[tn] = {"lgs": sorted(T["lgs"]), "g": T["g"], "cf": round(T["cf"] / T["g"], 2), "ca": round(T["ca"] / T["g"], 2),
+                     "fo": round(T["fo"] / T["g"], 2), "yc": round(T["yc"] / T["g"], 2), "sh": round(T["sh"] / T["g"], 2), "goals": T["goals"],
+                     "players": sorted(rows, key=lambda x: -(x[6] + 3 * x[5]))}
+    data = {"t": now.isoformat(timespec="minutes"), "leagues": LEAGUES, "games": len(raw["games"]),
+            "pcols": ["n", "pos", "apps", "st", "sub", "g", "sh", "sot", "fc", "fs", "yc", "rc", "a", "recent", "lg5", "ls5"], "teams": out_t}
+    (Path(data_dir) / "players.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    log(f"{len(out_t)} Teams, {sum(len(v['players']) for v in out_t.values())} Spieler")
+    return data
+
+
+def run(data_dir, now):
+    raw = collect(data_dir, now)
+    return build(data_dir, now, raw)
