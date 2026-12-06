@@ -347,6 +347,25 @@ details.rvc summary{cursor:pointer;font-size:.92rem}
   font:600 .95rem "Archivo",sans-serif;padding:.75rem 1.15rem;box-shadow:var(--sh-2);cursor:pointer;transition:transform .15s var(--ease)}
 .fab:hover{transform:translateY(-2px)}
 .fab b{display:inline-grid;place-items:center;min-width:1.4rem;height:1.4rem;margin-left:.45rem;border-radius:999px;background:var(--accent);font-size:.8rem}
+.aifab{position:fixed;right:clamp(.8rem,2vw,1.6rem);bottom:calc(env(safe-area-inset-bottom,0px) + 4.6rem);z-index:40;border:0;border-radius:999px;background:var(--accent,#3B5BDB);color:#fff;
+  font:600 .95rem/1 inherit;padding:.8rem 1.1rem;box-shadow:var(--sh-2);cursor:pointer;display:inline-flex;gap:.45rem;align-items:center}
+.aifab:hover{filter:brightness(1.08)}
+#ai .dbody{padding:1rem 1.2rem 1.4rem}
+.aiform{display:flex;gap:.5rem;flex-wrap:wrap}
+.aiform input{flex:1 1 240px;font:inherit;font-size:1.05rem;padding:.75rem .9rem;border:1px solid var(--rule);border-radius:12px;background:var(--sheet);color:var(--ink)}
+.aiform button{font:inherit;font-weight:600;padding:.75rem 1.1rem;border:0;border-radius:12px;background:var(--ink);color:#fff;cursor:pointer}
+.aisug{display:flex;gap:.4rem;flex-wrap:wrap;margin:.7rem 0 0}
+.aisug button{font:inherit;font-size:.85rem;padding:.35rem .7rem;border:1px solid var(--rule);border-radius:999px;background:var(--chip);color:var(--ink);cursor:pointer}
+.aiout{margin-top:1rem}
+.aiout h3{margin:1.2rem 0 .45rem;font-size:1rem}
+.aicard{border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;margin:.6rem 0;background:var(--sheet)}
+.aicard .ait{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.aicard .aib{font-size:1.05rem;font-weight:600;margin:.2rem 0}
+.aigrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem}
+.aisum{font-size:1.02rem;line-height:1.55}
+.aiclaude{white-space:normal;line-height:1.55;margin-top:.6rem}
+.chipbtn{font:inherit;font-weight:600;font-size:.9rem;padding:.55rem .95rem;border:1px solid var(--rule);border-radius:10px;background:var(--chip);color:var(--ink);cursor:pointer}
+.aiclaude ul{margin:.3rem 0 .6rem 1.1rem;padding:0}
 .slip{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);z-index:50;background:var(--sheet);box-shadow:var(--sh-2);display:flex;flex-direction:column;
   transform:translateX(105%);transition:transform .28s var(--ease);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .slip.open{transform:none}
@@ -628,6 +647,16 @@ details.rvc summary{cursor:pointer;font-size:.92rem}
   <div class="dbody" id="dlg-body"></div>
 </dialog>
 
+<button class="aifab" id="ai-open" type="button" aria-label="Spiel-Check öffnen">💬 Spiel-Check</button>
+<dialog id="ai" class="sheet">
+  <div class="dhead"><div><h2>Spiel-Check</h2><div class="sub">Spiel eingeben, zum Beispiel „Bayern Dortmund“, „Sinner“ oder „Lakers“</div></div><button class="close" type="button" data-close="ai">Schließen</button></div>
+  <div class="dbody">
+    <form class="aiform" id="ai-form" autocomplete="off"><input type="search" id="ai-q" placeholder="Team, Spieler oder Spiel" enterkeyhint="search"><button type="submit">Einschätzen</button></form>
+    <div class="aisug" id="ai-sug"></div>
+    <div class="aiout" id="ai-out"></div>
+  </div>
+</dialog>
+
 <dialog id="sheet" class="sheet">
   <div class="dhead"><div><h2 id="sh-title"></h2><div class="sub" id="sh-sub"></div></div><button class="close" type="button" data-close="sheet">Schließen</button></div>
   <div class="stabs" role="tablist">
@@ -790,6 +819,7 @@ const I18N_PH = Object.entries({
   "Nur Top-Ligen (NBA, EuroLeague, NHL, ICE, DEL, HBL …)":"Top leagues only (NBA, EuroLeague, NHL, ICE, DEL, HBL …)", "Stufe":"Level", "Belag":"Surface", "Alle":"All", "Hart":"Hard", "Sand":"Clay", "Rasen":"Grass", "Sonstige":"Other",
   "Statistik-Zeitraum":"Stats period", "52 Wochen":"52 weeks", "2 Jahre":"2 years", "Tiebreak-Chance ab":"Tiebreak chance from", "Datenlage mind.":"Min. data depth", "alle ○○○":"all ○○○", "●●● nur volle Daten":"●●● full data only",
   "Simulation":"Simulation", "Vor dem Spiel":"Before the game", "Tipp notieren":"Note tip", "Simulationen":"Simulations", "Neu simulieren":"Re-simulate", "Schließen":"Close", "Torerwartung Heimteam":"Home team goal expectation", "Torerwartung Gastteam":"Away team goal expectation",
+  "💬 Spiel-Check":"💬 Match check", "Spiel-Check":"Match check", "Einschätzen":"Assess", "Team, Spieler oder Spiel":"Team, player or match", "Einschätzung":"Assessment", "Empfehlungen":"Recommendations", "Empfehlung":"Recommendation", "Sicherster Tipp (Quote ab 1,20)":"Safest tip (odds from 1.20)", "Value: Modell über dem Markt":"Value: model above market", "Mutiger Tipp":"Bold tip", "Kombi-Tipp (Bet-Builder)":"Combo tip (bet builder)", "Deine Frage":"Your question", "Gefragt":"Asked", "Bet-Builder im Spiel":"Bet builder in this match", "Kombi":"Combo", "Ecken und Karten":"Corners and cards", "Torschützen":"Goalscorers", "Schüsse (2+)":"Shots (2+)", "Gelbe Karte":"Yellow card", "Ausführlich mit Claude":"In depth with Claude", "Claude fragen":"Ask Claude", "Schlüssel entfernen":"Remove key", "Claude-Schlüssel hinterlegen (optional)":"Add Claude key (optional)", "Speichern":"Save", "Meintest du ein anderes Spiel?":"Did you mean another match?", "Spiel eingeben, zum Beispiel „Bayern Dortmund“, „Sinner“ oder „Lakers“":"Enter a match, e.g. “Bayern Dortmund”, “Sinner” or “Lakers”", "Suche das Spiel …":"Looking for the match …", "Bald interessant:":"Coming up:", "Claude recherchiert und denkt nach …":"Claude is researching …",
   "Spieler & Spezial":"Players & specials", "🎯 Spieler & Spezial":"🎯 Players & specials", "Torschützen":"Goalscorers", "Schüsse":"Shots", "Gelbe Karten":"Yellow cards", "Ecken & Karten je Spiel":"Corners & cards per game", "Nur Spieler mit Lauf 🔥":"Only players on a run 🔥",
   "Spieler, Team oder Liga":"Player, team or league", "Heute und morgen":"Today and tomorrow", "Nächste 4 Tage":"Next 4 days", "Trifft":"Scores", "Tore / Einsätze":"Goals / apps", "Schüsse je Spiel":"Shots per game", "Letzte 5":"Last 5",
   "Erw. Schüsse":"Exp. shots", "2+ Schüsse":"2+ shots", "3+ Schüsse":"3+ shots", "1+ aufs Tor":"1+ on target", "Saison je Spiel":"Season per game", "Gelb":"Yellow", "Gelbe / Einsätze":"Yellows / apps", "Fouls je Spiel":"Fouls per game", "Gefoult je Spiel":"Fouled per game",
@@ -3141,37 +3171,38 @@ const SPORT_ICON = {"Fußball":"⚽","Länderspiel":"⚽","Tennis":"🎾","Baske
 function dayRange(win){
   const now = new Date();
   if(win === "24h"){ const e = new Date(now.getTime() + 24*36e5); return [now.toISOString(), e.toISOString()]; }
+  if(win === "7d"){ const e = new Date(now.getTime() + 7*24*36e5); return [new Date(now.getTime() - 3*36e5).toISOString(), e.toISOString()]; }
   const s = new Date(); s.setHours(0,0,0,0); if(win === "tomorrow") s.setDate(s.getDate() + 1);
   const e = new Date(s); e.setDate(e.getDate() + 1); return [s.toISOString(), e.toISOString()];
 }
 let BEST_DIAG = {};
-function bestCands(){
-  const [d0, d1] = dayRange(BEST.win || "24h"), now = new Date().toISOString(), C = [], rho = rhoOf();
+function bestCands(win){
+  const [d0, d1] = dayRange(win || BEST.win || "24h"), now = win === "7d" ? new Date(Date.now() - 3*36e5).toISOString() : new Date().toISOString(), C = [], rho = rhoOf();
   BEST_DIAG = {games:{}, err:[], missing:[]};
   const inDay = iso => iso && iso >= d0 && iso < d1 && iso >= now;
-  const push = (sport, ev, evl, start, q, tips, oddsFn, m) => { BEST_DIAG.games[sport] = (BEST_DIAG.games[sport] || 0) + 1; for(const t of tips){ if(t.p==null || isNaN(t.p) || t.p <= 0 || t.p >= 99) continue;
-    const o = oddsFn ? oddsFn(t.k) : {}; C.push({sport, ev, evl, start, q, k:t.k, lab:t.lab, p:t.p, o, m}); } };
+  const push = (sport, ev, evl, start, q, tips, oddsFn, m, x) => { BEST_DIAG.games[sport] = (BEST_DIAG.games[sport] || 0) + 1; for(const t of tips){ if(t.p==null || isNaN(t.p) || t.p <= 0 || t.p >= 99) continue;
+    const o = oddsFn ? oddsFn(t.k) : {}; C.push({sport, ev, evl, start, q, k:t.k, lab:t.lab, p:t.p, o, m, x}); } };
   try{ // Fußball, tiefe Ligen
     if(DB && DB.fixtures){ const ctx = {map:perspectives(false), avgs:leagueAvgs()};
       for(const f of DB.fixtures){ const k = kickoff(f) || new Date(f.d+"T12:00:00"); const iso = k.toISOString(); if(!inDay(iso)) continue;
         const lam = lambdas(f, ctx, null); if(!lam) continue; const P = probsFromLam(lam.lh, lam.la, lam.rating ? rho : 0);
-        push("Fußball", fkey(f), `${f.h} – ${f.a}`, iso, 3, tipsFrom(P, f), k_ => realOdds(k_, f.h, f.a, f), {lh:lam.lh, la:lam.la, rho:lam.rating ? rho : 0}); } }
+        push("Fußball", fkey(f), `${f.h} – ${f.a}`, iso, 3, tipsFrom(P, f), k_ => realOdds(k_, f.h, f.a, f), {lh:lam.lh, la:lam.la, rho:lam.rating ? rho : 0}, {h:f.h, a:f.a, comp:(typeof DEFAULT_NAMES !== "undefined" && DEFAULT_NAMES[f.l]) || f.l, f}); } }
   }catch(e){ BEST_DIAG.err.push("Fußball: " + e.message); }
   try{ // Fußball weltweit
     const D = EX.all; if(D && D.games){ const c = D.cols;
       for(const r of D.games){ const g = {}; c.forEach((k,i) => g[k] = r[i]); if(g.q >= 3 || g.youth || !inDay(g.start)) continue;
         const H = g.nat ? deT(g.h) : g.h, A = g.nat ? deT(g.a) : g.a;
-        push("Fußball", "ag|"+(g.id||g.start+g.h), `${H} – ${A}`, g.start, g.q, tipsFrom(probsFromLam(g.lh, g.la, rho), {h:H, a:A}), k_ => realOdds(k_, g.h, g.a), {lh:g.lh, la:g.la, rho}); } }
+        push("Fußball", "ag|"+(g.id||g.start+g.h), `${H} – ${A}`, g.start, g.q, tipsFrom(probsFromLam(g.lh, g.la, rho), {h:H, a:A}), k_ => realOdds(k_, g.h, g.a), {lh:g.lh, la:g.la, rho}, {h:g.h, a:g.a, comp:g.comp, basis:g.basis, g}); } }
     else BEST_DIAG.missing.push("Fußball weltweit");
   }catch(e){ BEST_DIAG.err.push("Fußball weltweit: " + e.message); }
   try{ // Länderspiele
     for(const f of ((EX.intl||{}).fixtures || [])){ if(!inDay(f.start)) continue;
-      push("Länderspiel", "in|"+f.start+"|"+f.h, `${deT(f.h)} – ${deT(f.a)}`, f.start, 2, tipsFrom(probsFromLam(f.lh, f.la, rho), {h:deT(f.h), a:deT(f.a)}), k_ => realOdds(k_, f.h, f.a), {lh:f.lh, la:f.la, rho}); }
+      push("Länderspiel", "in|"+f.start+"|"+f.h, `${deT(f.h)} – ${deT(f.a)}`, f.start, 2, tipsFrom(probsFromLam(f.lh, f.la, rho), {h:deT(f.h), a:deT(f.a)}), k_ => realOdds(k_, f.h, f.a), {lh:f.lh, la:f.la, rho}, {h:f.h, a:f.a, comp:f.comp || f.tournament || "Länderspiel"}); }
   }catch(e){ BEST_DIAG.err.push("Länderspiele: " + e.message); }
   try{ // Tennis
     if(TN && TN.fixtures) for(const f of TN.fixtures){ if(!inDay(f.start)) continue;
       push("Tennis", "tn|"+f.key, `${f.a} – ${f.b}`, f.start, f.q ?? 3, [{k:"WA", lab:`${f.a} gewinnt`, p:f.pm}, {k:"WB", lab:`${f.b} gewinnt`, p:100-f.pm}],
-        k_ => { const r = realOdds(k_ === "WA" ? "WH" : k_, f.a, f.b); if(!r.b365 && !r.iw){ const v = k_==="WA" ? (f.xa||f.oa) : (f.xb||f.ob); if(v) r.mk = v; } return r; }); }
+        k_ => { const r = realOdds(k_ === "WA" ? "WH" : k_, f.a, f.b); if(!r.b365 && !r.iw){ const v = k_==="WA" ? (f.xa||f.oa) : (f.xb||f.ob); if(v) r.mk = v; } return r; }, null, {h:f.a, a:f.b, comp:[String(f.tour||"").toUpperCase(), f.title].filter(Boolean).join(" · "), f}); }
     if(!TN || !TN.fixtures) BEST_DIAG.missing.push("Tennis");
   }catch(e){ BEST_DIAG.err.push("Tennis: " + e.message); }
   try{ // Basketball, Eishockey, Handball
@@ -3179,13 +3210,20 @@ function bestCands(){
       for(const g of S.games){ if(!inDay(g.start)) continue;
         const tips = [{k:"WH", lab:`${g.h} gewinnt`, p:g.p}, {k:"WA", lab:`${g.a} gewinnt`, p:100-g.p}];
         if(hk){ const h3 = hockey3(g.eth, g.eta); tips.push({k:"H60", lab:"1 nach 60 Min.", p:h3.h}, {k:"A60", lab:"2 nach 60 Min.", p:h3.a}, {k:"O55", lab:"Über 5,5 Tore", p:h3.o55}, {k:"BT", lab:"Beide treffen", p:h3.bt}); }
-        push(S.name, "ms|"+g.id, `${g.h} – ${g.a}`, g.start, g.q, tips, k_ => realOdds(k_, g.h, g.a), hk ? {lh:g.eth, la:g.eta, rho:0} : null); } }
+        push(S.name, "ms|"+g.id, `${g.h} – ${g.a}`, g.start, g.q, tips, k_ => realOdds(k_, g.h, g.a), hk ? {lh:g.eth, la:g.eta, rho:0} : null, {h:g.h, a:g.a, comp:[g.country, g.comp].filter(Boolean).join(" · "), basis:g.basis, g, sd:S.sd, sp}); } }
     if(!MSD || !MSD.sports || !Object.keys(MSD.sports).length) BEST_DIAG.missing.push("Basketball/Eishockey/Handball");
   }catch(e){ BEST_DIAG.err.push("Weitere Sportarten: " + e.message); }
   return C;
 }
 function bestList(){
   const C = bestCands().filter(c => BEST.sports.includes(c.sport==="Länderspiel" ? "Fußball" : c.sport) && c.q >= BEST.qd);
+  scoreCands(C);
+  // dasselbe Spiel aus mehreren Quellen: nur die genaueste Quelle verwenden (tiefes Modell > Länderspiel-Modell > weltweite Wertung)
+  const PRIO = ev => ev.startsWith("in|") ? 2 : ev.startsWith("ag|") ? 1 : 3;
+  const mkey = c => c.start.slice(0,10) + "|" + c.evl.split(" – ").map(x => lastTok(x).sort().join(" ")).sort().join("|");
+  return bestPick(C, PRIO, mkey);
+}
+function scoreCands(C){
   const base = {}; for(const c of C){ const k = c.sport+"|"+c.k; (base[k] = base[k] || []).push(c.p); }
   for(const c of C){
     const arr = base[c.sport+"|"+c.k], b = arr.length >= 6 ? arr.reduce((s,x) => s+x, 0)/arr.length : (DEF_BASE[c.k] ?? 50);
@@ -3198,9 +3236,9 @@ function bestList(){
     const aj = ((EX.recs || {}).adjust || []).find(a => a.key === `${c.sport==="Länderspiel" ? "Länderspiel" : c.sport}|${CATJ[c.k] || c.k}`);
     if(aj){ c.score += aj.delta; c.adj = aj; }
   }
-  // dasselbe Spiel aus mehreren Quellen: nur die genaueste Quelle verwenden (tiefes Modell > Länderspiel-Modell > weltweite Wertung)
-  const PRIO = ev => ev.startsWith("in|") ? 2 : ev.startsWith("ag|") ? 1 : 3;
-  const mkey = c => c.start.slice(0,10) + "|" + c.evl.split(" – ").map(x => lastTok(x).sort().join(" ")).sort().join("|");
+  return C;
+}
+function bestPick(C, PRIO, mkey){
   const top = new Map(); for(const c of C){ const k = mkey(c); top.set(k, Math.max(top.get(k) || 0, PRIO(c.ev))); }
   const best = new Map();
   for(const c of C){ if(PRIO(c.ev) < top.get(mkey(c))) continue;
@@ -3507,6 +3545,247 @@ function bindPL(){
   $("#pl-run").addEventListener("change", e => { PL.run = e.target.checked; renderPL(); });
 }
 
+
+/* ===================== SPIEL-CHECK (Eingabefeld: Einschätzung und Empfehlungen zu einem Spiel) ===================== */
+const AI_STOP = new Set(["gegen","heute","morgen","tipp","tipps","spiel","spiele","wer","gewinnt","ueber","uber","unter","tore","wie","was","und","the","match","game","today","tomorrow","beide","treffen","quote","wette","sieg","oder","gibt","fuer","fur","bitte","meinst","sagst","einschatzung","einschaetzung","prognose","vorhersage","analyse","wins","win","who","over","under","goals","bet","sport","fussball","football","tennis","basketball","eishockey","handball","nfl","nba","nhl","atp","wta","vs"]);
+const aiKey = () => { try{ return localStorage.getItem("tb_ai_key") || ""; }catch(e){ return ""; } };
+const aiTok = q => plNorm(q).split(" ").filter(w => w.length >= 3 && !AI_STOP.has(w));
+const aiMkey = c => c.start.slice(0,10) + "|" + c.evl.split(" – ").map(x => lastTok(x).sort().join(" ")).sort().join("|");
+const AI_PRIO = ev => ev.startsWith("in|") ? 2 : ev.startsWith("ag|") ? 1 : 3;
+let AI_LAST = null;
+async function aiEnsureData(){
+  const jobs = [];
+  if(!MSD) jobs.push(loadMS().catch(() => {}));
+  if(!TN) jobs.push(loadTennis().catch(() => {}));
+  if(!PLD) jobs.push(getJSON("data/players.json").then(d => { PLD = d || {teams:{}}; PL_IDX = null; }).catch(() => {}));
+  await Promise.all(jobs);
+}
+function aiGames(){
+  const C = scoreCands(bestCands("7d")), G = new Map(), top = new Map();
+  for(const c of C){ const k = aiMkey(c); top.set(k, Math.max(top.get(k) || 0, AI_PRIO(c.ev))); }
+  for(const c of C){ const k = aiMkey(c); if(AI_PRIO(c.ev) < top.get(k)) continue; (G.get(k) || G.set(k, []).get(k)).push(c); }
+  return [...G.values()];
+}
+function aiFind(q){
+  const qt = aiTok(q); if(!qt.length) return [];
+  const hit = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a)));
+  const out = [];
+  for(const g of aiGames()){
+    const c = g[0], names = c.x ? [c.x.h, c.x.a] : c.evl.split(" – "), show = c.evl.split(" – ");
+    const T = [0,1].map(i => new Set([...plNorm(names[i]).split(" "), ...plNorm(show[i] || "").split(" ")].filter(w => w.length >= 3)));
+    let n = 0, sh = false, sa = false;
+    for(const t of qt){ const inH = [...T[0]].some(w => hit(t, w)), inA = [...T[1]].some(w => hit(t, w)); if(inH || inA) n++; sh = sh || inH; sa = sa || inA; }
+    if(!n) continue;
+    out.push({g, score: n + (sh && sa ? 3 : 0) - (c.start > new Date(Date.now() + 2*864e5).toISOString() ? .5 : 0)});
+  }
+  return out.sort((a,b) => b.score - a.score || a.g[0].start.localeCompare(b.g[0].start));
+}
+function aiSugs(){
+  const now = new Date().toISOString(), end = new Date(Date.now() + 36*36e5).toISOString();
+  const TOPC = /champions league|europa league|conference league|premier league|bundesliga|la ?liga|serie a|ligue 1|eredivisie|\bnba\b|\bnhl\b|\bnfl\b|euroleague|atp|wta/i;
+  const rank = g => (TOPC.test((g[0].x || {}).comp || "") ? 10 : 0) + (g[0].q || 0);
+  return aiGames().filter(g => g[0].start >= now && g[0].start <= end && g[0].q >= 2)
+    .sort((a,b) => rank(b) - rank(a) || a[0].start.localeCompare(b[0].start)).map(g => g[0].evl).filter((t, i, a) => a.indexOf(t) === i).slice(0, 8);
+}
+// Bet-Builder-Kombis aus der Ergebnismatrix
+function aiCombos(m){
+  const A = poisArr(m.lh, 11), B = poisArr(m.la, 11), rho = m.rho || 0;
+  const M = []; let s = 0;
+  for(let i=0;i<11;i++) for(let j=0;j<11;j++){ let p = A[i]*B[j];
+    if(rho){ if(i===0&&j===0) p *= 1-m.lh*m.la*rho; else if(i===0&&j===1) p *= 1+m.lh*rho; else if(i===1&&j===0) p *= 1+m.la*rho; else if(i===1&&j===1) p *= 1-rho; }
+    p = Math.max(p, 0); M.push([i,j,p]); s += p; }
+  const P = f => M.reduce((a,[i,j,p]) => a + (f(i,j) ? p : 0), 0) / s * 100;
+  const defs = [
+    ["1X und Unter 3,5", (i,j) => i>=j && i+j<4], ["X2 und Unter 3,5", (i,j) => i<=j && i+j<4], ["1X und Unter 4,5", (i,j) => i>=j && i+j<5], ["X2 und Unter 4,5", (i,j) => i<=j && i+j<5],
+    ["1 und Über 1,5", (i,j) => i>j && i+j>1], ["2 und Über 1,5", (i,j) => i<j && i+j>1], ["1X und Über 1,5", (i,j) => i>=j && i+j>1], ["X2 und Über 1,5", (i,j) => i<=j && i+j>1],
+    ["Beide treffen und Über 2,5", (i,j) => i>0 && j>0 && i+j>2], ["1 und Beide treffen: Nein", (i,j) => i>j && j===0], ["2 und Beide treffen: Nein", (i,j) => i<j && i===0],
+    ["Unter 3,5 und Beide treffen: Ja", (i,j) => i>0 && j>0 && i+j<4]];
+  const scores = M.map(([i,j,p]) => [i+":"+j, p/s*100]).sort((a,b) => b[1]-a[1]).slice(0, 3);
+  return {combos: defs.map(([lab, f]) => ({lab, p:P(f)})), scores};
+}
+function aiTipRow(c, why){
+  const q = c.quote || 100/c.p, src = c.src && c.src !== "fair" ? c.src : "fair";
+  return `<div class="aicard"><div class="ait">${esc(why)}</div><div class="aib">${addBtn(c.ev, c.evl, c.start, c.sport, c.k, c.lab, c.p, {...(c.m || {}), bo:(src !== "fair" ? c.quote : null)})} ${esc(c.lab)}</div>
+    <div class="sub">Chance ${Math.round(c.p)} % · faire Quote ${fmt(100/c.p)}${src !== "fair" ? ` · ${esc(src)} ${fmt(q)}${c.edge != null ? ` (${c.edge >= 0 ? "+" : ""}${fmt(c.edge,1)} Punkte)` : ""}` : ""}</div></div>`;
+}
+function aiRender(g, q){
+  const c0 = g[0], x = c0.x || {}, sp = c0.sport, icon = SPORT_ICON[sp] || "";
+  const [H, A] = c0.evl.split(" – ");
+  const T = Object.fromEntries(g.map(c => [c.k, c]));
+  const when = new Date(c0.start).toLocaleString(LOC, {weekday:"long", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"});
+  const facts = [];       // Stichpunkte für Claude
+  let sum = "", extra = "", model = null, comboTip = null;
+  const ok = c => c && c.p > 0;
+  if(sp === "Fußball" || sp === "Länderspiel"){
+    const m = c0.m, P = probsFromLam(m.lh, m.la, m.rho), cb = aiCombos(m);
+    model = [P.p1, P.px, P.p2];
+    const fav = P.p1 >= P.p2 ? H : A, pf = Math.max(P.p1, P.p2), gap = Math.abs(P.p1 - P.p2), tot = m.lh + m.la;
+    const lvl = pf >= 65 ? "klarer Favorit" : pf >= 50 ? "Favorit" : gap >= 8 ? "leichter Favorit" : null;
+    sum = (lvl ? `<b>${esc(fav)}</b> ist ${lvl} (Sieg ${Math.round(pf)} %, Remis ${Math.round(P.px)} %). ` : `Ausgeglichenes Spiel: ${esc(H)} ${Math.round(P.p1)} %, Remis ${Math.round(P.px)} %, ${esc(A)} ${Math.round(P.p2)} %. `)
+      + `Erwartete Tore ${fmt(m.lh,1)} : ${fmt(m.la,1)}, zusammen ${fmt(tot,1)} – ${tot >= 3.1 ? "eher torreich" : tot <= 2.3 ? "eher torarm" : "durchschnittlich viele Tore"}. `
+      + `Über 2,5 Tore ${Math.round(P.o25)} %, beide treffen ${Math.round(P.btts)} %. Häufigste Ergebnisse: ${cb.scores.map(([r,p]) => `${r} (${Math.round(p)} %)`).join(", ")}.`;
+    facts.push(`Modell: 1 ${fmt(P.p1,0)} %, X ${fmt(P.px,0)} %, 2 ${fmt(P.p2,0)} %; erwartete Tore ${fmt(m.lh,2)} : ${fmt(m.la,2)}; Über 2,5 ${fmt(P.o25,0)} %; beide treffen ${fmt(P.btts,0)} %; häufigste Ergebnisse ${cb.scores.map(([r,p]) => r + " " + fmt(p,0) + " %").join(", ")}`);
+    const combos = cb.combos.filter(k => k.p >= 45 && k.p <= 80).sort((a,b) => b.p - a.p).slice(0, 4);
+    comboTip = cb.combos.filter(k => k.p >= 55 && k.p <= 82).sort((a,b) => b.p - a.p)[0] || null;
+    if(combos.length) extra += `<h3>Bet-Builder im Spiel</h3><table><thead class="single"><tr class="c"><th class="l">Kombi</th><th>Chance</th><th>Faire Quote</th></tr></thead><tbody>${combos.map(k => `<tr><td class="l">${esc(k.lab)}</td><td class="n">${Math.round(k.p)} %</td><td class="n">${fmt(100/k.p)}</td></tr>`).join("")}</tbody></table><p class="sub">Die einzelnen Beine über die Tippliste unten in den Wettschein legen, der Bet-Builder rechnet die Abhängigkeit mit.</p>`;
+    if(combos.length) facts.push("Bet-Builder-Kombis (fair): " + combos.map(k => `${k.lab} ${fmt(k.p,0)} % (${fmt(100/k.p)})`).join("; "));
+    // Spieler, Ecken, Karten
+    if(PLD && PLD.teams && x.h && x.a){
+      const th = plTeam(x.h), ta = plTeam(x.a);
+      if(th && ta && th !== ta){
+        const gg = {lh:m.lh, la:m.la, th, ta, h:H, a:A, id:c0.ev, start:c0.start};
+        const pl = [...plPlayers(gg, "h"), ...plPlayers(gg, "a")], C = plCols();
+        const sc = [...pl].sort((a,b) => b.pScore - a.pScore).slice(0, 5), sh = pl.filter(p => !p.noShots).sort((a,b) => b.lsh - a.lsh).slice(0, 3), yc = pl.filter(p => p.r[C.apps] >= 3).sort((a,b) => b.pYc - a.pYc).slice(0, 3);
+        const li = (arr, f) => arr.map(f).join("");
+        extra += `<h3>Spieler</h3><div class="aigrid">
+          <div class="aicard"><div class="ait">Torschützen</div>${li(sc, p => `<div>${addBtn("pl|"+c0.ev, c0.evl, c0.start, "Fußball", "sc|"+p.r[C.n], p.r[C.n]+": trifft", p.pScore)} <b>${esc(p.r[C.n])}</b>${p.run ? " 🔥" : ""} <span class="sub">${Math.round(p.pScore)} % · ${fmt(100/p.pScore)}</span></div>`)}</div>
+          ${sh.length ? `<div class="aicard"><div class="ait">Schüsse (2+)</div>${li(sh, p => `<div>${addBtn("pl|"+c0.ev, c0.evl, c0.start, "Fußball", "sh2|"+p.r[C.n], p.r[C.n]+": 2+ Schüsse", p.p1sh)} <b>${esc(p.r[C.n])}</b> <span class="sub">${fmt(p.lsh,1)} erwartet · ${Math.round(p.p1sh)} %</span></div>`)}</div>` : ""}
+          <div class="aicard"><div class="ait">Gelbe Karte</div>${li(yc, p => `<div>${addBtn("pl|"+c0.ev, c0.evl, c0.start, "Fußball", "yc|"+p.r[C.n], p.r[C.n]+": Gelbe Karte", p.pYc)} <b>${esc(p.r[C.n])}</b> <span class="sub">${Math.round(p.pYc)} % · ${fmt(p.fcp,1)} Fouls/Spiel</span></div>`)}</div></div>`;
+        facts.push("Torschützen-Chancen: " + sc.map(p => `${p.r[C.n]} ${fmt(p.pScore,0)} %${p.run ? " (Lauf)" : ""}`).join(", "));
+        if(sh.length) facts.push("Erwartete Schüsse: " + sh.map(p => `${p.r[C.n]} ${fmt(p.lsh,1)}`).join(", "));
+        facts.push("Gelbe-Karte-Chancen: " + yc.map(p => `${p.r[C.n]} ${fmt(p.pYc,0)} %`).join(", "));
+        const Th = PLD.teams[th], Ta = PLD.teams[ta];
+        if(Th.cf > 0 && Ta.cf > 0){
+          const ch = (Th.cf + Ta.ca)/2*1.04, ca = (Ta.cf + Th.ca)/2*.96, ct = ch + ca, yk = (Th.yc + Ta.yc) * (Math.abs(m.lh - m.la) < .45 ? 1.06 : 1);
+          extra += `<h3>Ecken und Karten</h3><p>Erwartete Ecken ${fmt(ch,1)} : ${fmt(ca,1)} (gesamt ${fmt(ct,1)}): Über 8,5 ${Math.round(100*nbAtLeast(ct,9,10))} %, Über 9,5 ${Math.round(100*nbAtLeast(ct,10,10))} %. Erwartete Gelbe ${fmt(yk,1)}: Über 3,5 ${Math.round(100*nbAtLeast(yk,4,10))} %, Unter 5,5 ${Math.round(100-100*nbAtLeast(yk,6,10))} %.</p>`;
+          facts.push(`Ecken erwartet ${fmt(ct,1)} (Über 9,5 ${fmt(100*nbAtLeast(ct,10,10),0)} %), Gelbe erwartet ${fmt(yk,1)}`);
+        }
+      }
+    }
+  } else if(sp === "Tennis"){
+    const pa = T.WA ? T.WA.p : null, fav = pa >= 50 ? H : A, pf = Math.max(pa, 100 - pa);
+    model = [pa, 100 - pa];
+    sum = `<b>${esc(fav)}</b> gewinnt mit ${Math.round(pf)} %${pf >= 70 ? ", klare Sache" : pf < 57 ? ", offenes Match" : ""}.` + (x.f && x.f.q === 0 ? " Über die Spieler ist wenig bekannt, die Zahl ist nur eine grobe Richtung." : "");
+    facts.push(`Modell: ${H} ${fmt(pa,0)} %, ${A} ${fmt(100-pa,0)} %; Belag ${x.f ? (SFN[x.f.sf] || x.f.sf) : "?"}; Best of ${x.f ? x.f.bo : "?"}`);
+  } else {
+    const gm = x.g || {}, hk = x.sp === "ice-hockey", unit = x.sp === "basketball" || x.sp === "american-football" ? "Punkte" : "Tore";
+    const pH = gm.p, fav = pH >= 50 ? H : A, pf = Math.max(pH, 100 - pH), tot = (gm.eth || 0) + (gm.eta || 0);
+    model = [pH, 100 - pH];
+    sum = `<b>${esc(fav)}</b> gewinnt mit ${Math.round(pf)} %${hk ? " (inklusive Verlängerung)" : ""}. Erwartet ${fmt(gm.eth,1)} : ${fmt(gm.eta,1)} ${unit}, Vorsprung ${esc(H)} ${gm.m > 0 ? "+" : ""}${fmt(gm.m,1)}.`;
+    facts.push(`Modell: ${H} gewinnt ${fmt(pH,0)} %; erwartet ${fmt(gm.eth,1)} : ${fmt(gm.eta,1)} ${unit}; Vorsprung Heim ${fmt(gm.m,1)}`);
+    if(!hk && x.sd && gm.m != null){
+      // Handicap mit Chance nahe 60 % und Gesamtpunkte rund um die Erwartung
+      const favH = gm.m >= 0, mAbs = Math.abs(gm.m), lines = []; for(let L = .5; L <= Math.max(mAbs + 6, 3); L += 1) lines.push(L);
+      const cover = L => (1 - ncdf((L - mAbs) / x.sd)) * 100;      // Favorit gewinnt mit mehr als L
+      const hcs = lines.map(L => ({L, p:cover(L)})).filter(o => o.p >= 50 && o.p <= 75);
+      const hc = hcs.length ? hcs.reduce((a,b) => Math.abs(b.p - 62) < Math.abs(a.p - 62) ? b : a) : null;
+      const pin = mktFind("pin", gm.h, gm.a), tl = pin && pin.e.tot ? pin.e.tot[0] : Math.round(tot) + .5;
+      const pOver = pNormOver(tot, x.sd * 1.1, tl);
+      const add = [];
+      if(hc) add.push({sport:sp, ev:c0.ev, evl:c0.evl, start:c0.start, k:"HC"+(favH ? -hc.L : hc.L), lab:`${favH ? H : A} ${"-"+fmt(hc.L,1)} (Handicap)`, p:hc.p, src:"fair", quote:100/hc.p});
+      add.push({sport:sp, ev:c0.ev, evl:c0.evl, start:c0.start, k:"TO"+tl, lab:`Über ${fmt(tl,1)} ${unit}`, p:pOver, src:"fair", quote:100/pOver}, {sport:sp, ev:c0.ev, evl:c0.evl, start:c0.start, k:"TU"+tl, lab:`Unter ${fmt(tl,1)} ${unit}`, p:100-pOver, src:"fair", quote:100/(100-pOver)});
+      extra += `<h3>Handicap und Gesamt${unit === "Punkte" ? "punkte" : "tore"}</h3>${add.map(c => aiTipRow(c, c.k.startsWith("HC") ? "Handicap" : "Gesamt")).join("")}`;
+      facts.push(add.map(c => `${c.lab} ${fmt(c.p,0)} %`).join("; "));
+    }
+  }
+  // Empfehlungen
+  const tips = g.filter(ok), inRange = tips.filter(c => c.quote >= 1.2 && c.quote <= 3.0);
+  const pickBy = (arr, f) => arr.length ? arr.reduce((a,b) => f(b) > f(a) ? b : a) : null;
+  const main = pickBy(inRange.filter(c => !["12"].includes(c.k)), c => c.score ?? -99);
+  const safe = pickBy(tips.filter(c => c.quote >= 1.2 && c.k !== "12"), c => c.p);
+  const value = pickBy(tips.filter(c => c.edge != null && c.edge > 1.5), c => c.edge);
+  const bold = pickBy(tips.filter(c => c.quote >= 2.0 && c.quote <= 4.5), c => c.score ?? -99);
+  // keine Tipps empfehlen, die sich gegenseitig ausschließen
+  const OPP = {BY:["BN"], BN:["BY"], O25:["U25"], U25:["O25"], O15:["U25","U35"], U35:["O25"], "1":["X","2","X2"], "2":["X","1","1X"], X:["1","2"], "1X":["2"], X2:["1"], WH:["WA"], WA:["WH"], WB:["WA"], H60:["A60","D60"], A60:["H60","D60"]};
+  const seen = new Set(), recs = [];
+  for(const [c, why] of [[main, "Empfehlung"], [safe, "Sicherster Tipp (Quote ab 1,20)"], [value, "Value: Modell über dem Markt"], [bold, "Mutiger Tipp"]]){
+    if(!c || seen.has(c.k) || [...seen].some(k => (OPP[k] || []).includes(c.k))) continue;
+    seen.add(c.k); recs.push(aiTipRow(c, why)); }
+  if(comboTip) recs.push(`<div class="aicard"><div class="ait">Kombi-Tipp (Bet-Builder)</div><div class="aib">${esc(comboTip.lab)}</div><div class="sub">Chance ${Math.round(comboTip.p)} % · faire Quote ${fmt(100/comboTip.p)}</div></div>`);
+  // Frage im Text erkennen (z. B. „über 2,5“)
+  const qn = plNorm(q).replace(/,/g, ".");
+  const ask = [[/(uber|ueber|over) ?1.?5/, "O15"], [/(uber|ueber|over) ?2.?5/, "O25"], [/(unter|under) ?2.?5/, "U25"], [/(unter|under) ?3.?5/, "U35"], [/beide|btts/, "BY"], [/remis|unentschieden|draw/, "X"], [/1x/, "1X"], [/x2/, "X2"]]
+    .map(([rx, k]) => rx.test(qn) && T[k]).find(Boolean);
+  const askHtml = ask ? `<h3>Deine Frage</h3>${aiTipRow(ask, "Gefragt")}` : "";
+  const adj = [...new Set(g.filter(c => c.adj).map(c => `${c.adj.key.split("|")[1]}: ${c.adj.delta > 0 ? "läuft zuletzt gut" : "lief zuletzt schwach, Wertung gesenkt"}`))];
+  facts.push("Tipps (Chance / faire Quote / Marktquote): " + tips.sort((a,b) => b.p - a.p).map(c => `${c.lab} ${fmt(c.p,0)} % / ${fmt(100/c.p)}${c.src && c.src !== "fair" ? ` / ${c.src} ${fmt(c.quote)}` : ""}`).join("; "));
+  if(x.basis) facts.push("Datengrundlage: " + x.basis);
+  const all = `<details><summary>Alle Tipps aus dem Modell (${tips.length})</summary><table><thead class="single"><tr class="c"><th class="l">Tipp</th><th>Chance</th><th>Faire Quote</th><th>Markt</th></tr></thead><tbody>
+    ${tips.sort((a,b) => b.p - a.p).map(c => `<tr><td class="l">${addBtn(c.ev, c.evl, c.start, c.sport, c.k, c.lab, c.p, {...(c.m || {}), bo:(c.src !== "fair" ? c.quote : null)})} ${esc(c.lab)}</td><td class="n">${Math.round(c.p)} %</td><td class="n">${fmt(100/c.p)}</td><td class="n">${c.src && c.src !== "fair" ? `${fmt(c.quote)}<br><span class="sub">${esc(c.src)}</span>` : "–"}</td></tr>`).join("")}</tbody></table></details>`;
+  const mk = model && x.h ? marketBlock(x.h, x.a, model) : "";
+  AI_LAST = {q, title:c0.evl, sport:sp, when, comp:x.comp || "", facts};
+  const key = aiKey();
+  const claude = `<h3>Ausführlich mit Claude</h3>${key
+    ? `<p class="sub">Claude prüft dazu aktuelle Nachrichten (Ausfälle, Aufstellung, Tabelle) im Netz und schreibt eine Einschätzung. Kosten laufen über deinen eigenen Anthropic-Schlüssel, meist wenige Cent pro Abfrage.</p><button type="button" class="chipbtn" id="ai-claude">Claude fragen</button> <button type="button" class="chipbtn" id="ai-key-del">Schlüssel entfernen</button><div id="ai-claude-out" class="aiclaude"></div>`
+    : aiKeyForm()}`;
+  return `<div class="aicard"><div class="ait">${icon} ${esc(sp)}${x.comp ? " · " + esc(x.comp) : ""}</div><div class="aib" style="font-size:1.25rem">${esc(c0.evl)}</div><div class="sub">${esc(when)} · Datenlage ${"●".repeat(Math.max(1, Math.min(3, c0.q || 1)))}${"○".repeat(3 - Math.max(1, Math.min(3, c0.q || 1)))}</div></div>
+    <h3>Einschätzung</h3><p class="aisum">${sum}</p>
+    ${askHtml}<h3>Empfehlungen</h3>${recs.join("") || `<p class="sub">Kein Tipp im Quotenbereich 1,20 bis 3,00.</p>`}
+    ${adj.length ? `<p class="sub">Rückblick: ${esc(adj.join(" · "))}</p>` : ""}
+    ${extra}${mk}${all}
+    <p class="sub note">Modellwerte aus den Daten des Boards, keine Garantie. Aufstellung und kurzfristige Ausfälle vor dem Spiel prüfen.</p>${claude}`;
+}
+function aiKeyForm(){
+  return `<details><summary>Claude-Schlüssel hinterlegen (optional)</summary><p class="sub">Mit einem eigenen API-Schlüssel von console.anthropic.com liest Claude zusätzlich aktuelle Nachrichten und schreibt eine ausführliche Einschätzung. Der Schlüssel bleibt nur in diesem Browser gespeichert. Am besten einen Schlüssel mit niedrigem Ausgabenlimit anlegen.</p>
+    <div class="aiform"><input type="password" id="ai-key" placeholder="sk-ant-…" autocomplete="off"><button type="button" id="ai-key-save">Speichern</button></div></details>`;
+}
+function aiMd(t){
+  const lines = esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split(/\n/);
+  let html = "", inList = false;
+  for(const l of lines){ const m = l.match(/^\s*(?:[-•*]|\d+[.)])\s+(.*)/);
+    if(m){ if(!inList){ html += "<ul>"; inList = true; } html += `<li>${m[1]}</li>`; continue; }
+    if(inList){ html += "</ul>"; inList = false; }
+    const h = l.match(/^#{1,4}\s*(.*)/); html += h ? `<p><b>${h[1]}</b></p>` : l.trim() ? `<p>${l}</p>` : ""; }
+  return html + (inList ? "</ul>" : "");
+}
+async function aiClaude(freeQ){
+  const out = $("#ai-claude-out"), key = aiKey(); if(!out || !key) return;
+  out.innerHTML = `<p class="sub">Claude recherchiert und denkt nach …</p>`;
+  const L = AI_LAST || {};
+  const en = LANG === "en";
+  const prompt = (en ? "Answer in English. " : "Antworte auf Deutsch. ") +
+`Du bist ein nüchterner Sportwetten-Analyst. Heute ist ${new Date().toLocaleDateString("de-AT", {weekday:"long", day:"numeric", month:"long", year:"numeric"})}.
+${L.title ? `Spiel: ${L.title} (${L.sport}${L.comp ? ", " + L.comp : ""}), Anstoß ${L.when}.
+Daten aus meinem Modell:
+- ${L.facts.join("\n- ")}` : `Frage des Nutzers: ${freeQ}`}
+${L.q ? `Eingabe des Nutzers: „${L.q}“` : ""}
+
+Suche im Netz nach aktuellen Infos zu diesem Spiel: Verletzte und Gesperrte, erwartete Aufstellung oder Rotation, Form, Tabellensituation und Motivation, Wetter oder Reisestress wenn relevant. Vergleiche das mit den Modellwerten.
+Schreib dann, schlicht und ohne Floskeln, höchstens 250 Wörter:
+1. Einschätzung in 2–3 Sätzen.
+2. Drei Empfehlungen mit Quote zwischen 1,20 und 3,00 (Tipp, Chance, kurze Begründung). Keine Doppelte Chance 12. Bei Handball oder Basketball ein Handicap, wenn es besser passt.
+3. Was gegen die Tipps spricht.
+Nenne am Ende kurz die wichtigsten Quellen.`;
+  const body = tools => JSON.stringify({model:"claude-sonnet-5-5", max_tokens:1500, ...(tools ? {tools:[{type:"web_search_20250305", name:"web_search", max_uses:5}]} : {}), messages:[{role:"user", content:prompt}]});
+  const call = async tools => fetch("https://api.anthropic.com/v1/messages", {method:"POST", headers:{"content-type":"application/json", "x-api-key":key, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true"}, body:body(tools)});
+  try{
+    let r = await call(true);
+    if(r.status === 400){ r = await call(false); }
+    const j = await r.json();
+    if(!r.ok){ out.innerHTML = `<p class="down">Claude-Fehler: ${esc((j.error && j.error.message) || r.status)}</p>${r.status === 401 ? "<p class='sub'>Der Schlüssel stimmt nicht. Bitte entfernen und neu eintragen.</p>" : ""}`; return; }
+    const txt = (j.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+    out.innerHTML = aiMd(txt || "Keine Antwort erhalten.");
+  }catch(e){ out.innerHTML = `<p class="down">Claude nicht erreichbar: ${esc(e.message)}</p>`; }
+}
+async function aiRun(q){
+  const out = $("#ai-out"); q = (q || "").trim(); if(!q) return;
+  $("#ai-q").value = q;
+  out.innerHTML = empty("Suche das Spiel …"); $("#ai-sug").hidden = true;
+  await aiEnsureData();
+  const hits = aiFind(q);
+  if(!hits.length){
+    AI_LAST = {q, facts:[]};
+    out.innerHTML = `<p>Kein passendes Spiel in den nächsten 7 Tagen gefunden. Am besten einen Teamnamen eingeben, etwa „Bayern“, „Arsenal Chelsea“ oder einen Spielernamen beim Tennis.</p>
+      ${aiKey() ? `<p class="sub">Claude kann trotzdem im Netz nachsehen:</p><button type="button" class="chipbtn" id="ai-claude">Claude fragen</button><div id="ai-claude-out" class="aiclaude"></div>` : aiKeyForm()}`;
+    return;
+  }
+  const best = hits[0], more = hits.slice(1, 6).filter(h => h.score >= best.score - 2);
+  out.innerHTML = aiRender(best.g, q) + (more.length ? `<h3>Meintest du ein anderes Spiel?</h3><div class="aisug">${more.map(h => `<button type="button" data-aipick="${esc(h.g[0].evl)}">${SPORT_ICON[h.g[0].sport] || ""} ${esc(h.g[0].evl)} · ${esc(new Date(h.g[0].start).toLocaleDateString(LOC, {weekday:"short", day:"numeric", month:"numeric"}))}</button>`).join("")}</div>` : "");
+}
+function bindAI(){
+  const dlg = $("#ai");
+  $("#ai-open").addEventListener("click", async () => { dlg.showModal(); setTimeout(() => $("#ai-q").focus(), 50);
+    if(!$("#ai-sug").innerHTML){ await aiEnsureData(); const sg = aiSugs(); $("#ai-sug").innerHTML = sg.length ? `<span class="sub" style="align-self:center">Bald interessant:</span>` + sg.map(t => `<button type="button" data-aipick="${esc(t)}">${esc(t)}</button>`).join("") : ""; } });
+  dlg.addEventListener("click", e => { if(e.target === dlg) dlg.close(); });
+  $("#ai-form").addEventListener("submit", e => { e.preventDefault(); aiRun($("#ai-q").value); });
+  dlg.addEventListener("click", e => {
+    const pk = e.target.closest("[data-aipick]"); if(pk){ aiRun(pk.dataset.aipick); return; }
+    if(e.target.id === "ai-claude") aiClaude($("#ai-q").value);
+    if(e.target.id === "ai-key-save"){ const v = ($("#ai-key").value || "").trim(); if(!v) return; try{ localStorage.setItem("tb_ai_key", v); }catch(err){} aiRun($("#ai-q").value || (AI_LAST && AI_LAST.q) || ""); }
+    if(e.target.id === "ai-key-del"){ try{ localStorage.removeItem("tb_ai_key"); }catch(err){} aiRun($("#ai-q").value); }
+  });
+}
+
 /* --- Umschalten Fußball / Tennis / weitere --- */
 let SPORT = (() => { if(location.hash === "#tennis") return "tn"; const hs = location.hash.slice(1); if(["basketball","eishockey","handball","rueckblick","nfl","spieler"].includes(hs)) return hs==="eishockey" ? "ice-hockey" : hs==="rueckblick" ? "rv" : hs==="spieler" ? "pl" : hs==="nfl" ? "american-football" : hs; try{ return localStorage.getItem("tb_sport") || "fb"; }catch(e){ return "fb"; } })();
 function setSport(s){
@@ -3528,6 +3807,7 @@ document.querySelectorAll(".sport button").forEach(b => b.addEventListener("clic
 bindTennis();
 bindMS();
 bindPL();
+bindAI();
 $("#slip-fab").addEventListener("click", () => openSlip(!$("#slip").classList.contains("open")));
 $("#slip-close").addEventListener("click", () => openSlip(false));
 document.addEventListener("keydown", e => { if(e.key === "Escape" && $("#slip").classList.contains("open") && !document.querySelector("dialog[open]")) openSlip(false); });

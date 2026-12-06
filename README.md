@@ -132,3 +132,9 @@ Eigene Rubrik oben in der Sportleiste. Daten: `scripts/players.py` liest ESPN-Sp
 - Schüsse: erwartete Schüsse und Schüsse aufs Tor, Chancen für 2+ / 3+ Schüsse und 1+ aufs Tor.
 - Gelbe Karten: eigene Kartenquote und Fouls je Spiel, Kartenschnitt beider Teams, enge Spiele etwas höher.
 - Ecken & Karten je Spiel: Ecken für und gegen je Team, Über/Unter-Linien für Ecken und Gelbe.
+
+## Spiel-Check (💬)
+
+Schwebender Knopf rechts unten. Spiel, Team oder Spieler eintippen (z. B. „Bayern“, „Arsenal Real Madrid“, „Lakers“, „Diallo“), dann kommt aus den Board-Daten: Einschätzung, Empfehlung, sicherster Tipp, Value-Tipp, mutiger Tipp, Kombi-Tipp, Bet-Builder-Kombis, bei Fußball Torschützen, Schüsse, Karten und Ecken, bei Basketball/Handball Handicap und Gesamtpunkte, dazu Quotenvergleich und alle Tipps mit + für den Wettschein. Fragen wie „Arsenal über 2,5“ werden erkannt.
+
+Optional: eigener Anthropic-API-Schlüssel (console.anthropic.com) im Fenster hinterlegen. Dann schreibt Claude mit Websuche (Ausfälle, Aufstellung, Tabelle) eine ausführliche Einschätzung. Der Schlüssel bleibt nur im Browser (localStorage), die Kosten laufen über das eigene Konto.
