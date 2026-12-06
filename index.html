@@ -468,6 +468,7 @@ details.rvc summary{cursor:pointer;font-size:.92rem}
     <button type="button" role="tab" data-sport="handball" aria-selected="false">🤾 Handball</button>
     <button type="button" role="tab" data-sport="american-football" aria-selected="false">🏈 NFL</button>
     <button type="button" role="tab" data-sport="pl" aria-selected="false">🎯 Spieler &amp; Spezial</button>
+    <button type="button" role="tab" data-sport="sy" aria-selected="false">💰 System</button>
     <button type="button" role="tab" data-sport="rv" aria-selected="false">📈 Rückblick</button>
   </div>
   <div class="meta" id="meta">Daten werden geladen …</div>
@@ -558,6 +559,29 @@ details.rvc summary{cursor:pointer;font-size:.92rem}
   <h2 class="rvh">Empfehlungen der Vergangenheit</h2>
   <p class="lead"><span id="rv-lead"></span></p>
   <div id="rv-out"></div>
+</div>
+
+<div id="sy" hidden>
+  <p class="lead">Ein Wettsystem mit klaren Regeln: welche Quoten, wie viel Einsatz, wann Geld rausnehmen. Die Zahlen unten rechnen mit der echten Trefferquote der Board-Tipps aus dem Rückblick.</p>
+  <details class="controls" open><summary>Einstellungen</summary><div class="crow">
+    <label class="group"><span>Startkapital €</span><input type="number" id="sy-start" min="1" step="1"></label>
+    <label class="group"><span>Ziel €</span><input type="number" id="sy-goal" min="10" step="10"></label>
+    <label class="group"><span>Quote von</span><input type="number" id="sy-qmin" min="1.05" max="5" step="0.05"></label>
+    <label class="group"><span>Quote bis</span><input type="number" id="sy-qmax" min="1.1" max="5" step="0.05"></label>
+    <label class="group"><span>Einsatz-Modell</span><select id="sy-mode">
+      <option value="block">Block-System (x aus n, fester Einsatz je Block)</option>
+      <option value="pct">Fester Prozentsatz der Bank</option>
+      <option value="kelly">Halbes Kelly (nur mit Vorteil)</option>
+      <option value="ladder">Leiter (alles weiter, mit Auszahlung)</option></select></label>
+    <label class="group"><span>Einsatz % der Bank</span><input type="number" id="sy-pct" min="0.5" max="100" step="0.5"></label>
+    <label class="group"><span>Blockgröße n</span><input type="number" id="sy-n" min="5" max="200" step="5"></label>
+    <label class="group"><span>Wetten pro Tag max.</span><input type="number" id="sy-day" min="1" max="10" step="1"></label>
+  </div><div class="crow">
+    <label class="group"><span>Erwartete Trefferquote %</span><input type="number" id="sy-hit" min="1" max="99" step="0.5"></label>
+    <label class="group"><span>Quote, die du wirklich bekommst (Ø)</span><input type="number" id="sy-qreal" min="1.05" max="5" step="0.01"></label>
+    <button type="button" class="chipbtn" id="sy-reset">Aus Rückblick übernehmen</button>
+  </div></details>
+  <div id="sy-out"></div>
 </div>
 
 <div id="pl" hidden>
@@ -819,6 +843,7 @@ const I18N_PH = Object.entries({
   "Nur Top-Ligen (NBA, EuroLeague, NHL, ICE, DEL, HBL …)":"Top leagues only (NBA, EuroLeague, NHL, ICE, DEL, HBL …)", "Stufe":"Level", "Belag":"Surface", "Alle":"All", "Hart":"Hard", "Sand":"Clay", "Rasen":"Grass", "Sonstige":"Other",
   "Statistik-Zeitraum":"Stats period", "52 Wochen":"52 weeks", "2 Jahre":"2 years", "Tiebreak-Chance ab":"Tiebreak chance from", "Datenlage mind.":"Min. data depth", "alle ○○○":"all ○○○", "●●● nur volle Daten":"●●● full data only",
   "Simulation":"Simulation", "Vor dem Spiel":"Before the game", "Tipp notieren":"Note tip", "Simulationen":"Simulations", "Neu simulieren":"Re-simulate", "Schließen":"Close", "Torerwartung Heimteam":"Home team goal expectation", "Torerwartung Gastteam":"Away team goal expectation",
+  "💰 System":"💰 System", "Einstellungen":"Settings", "Startkapital €":"Starting bank €", "Ziel €":"Target €", "Quote von":"Odds from", "Quote bis":"Odds to", "Einsatz-Modell":"Staking model", "Block-System (x aus n, fester Einsatz je Block)":"Block system (x of n, fixed stake per block)", "Fester Prozentsatz der Bank":"Fixed percentage of bank", "Halbes Kelly (nur mit Vorteil)":"Half Kelly (only with an edge)", "Leiter (alles weiter, mit Auszahlung)":"Ladder (let it ride, with cash-outs)", "Einsatz % der Bank":"Stake % of bank", "Blockgröße n":"Block size n", "Wetten pro Tag max.":"Max bets per day", "Erwartete Trefferquote %":"Expected hit rate %", "Quote, die du wirklich bekommst (Ø)":"Odds you actually get (avg)", "Aus Rückblick übernehmen":"Take from track record", "Tracker":"Tracker", "Die Regeln":"The rules", "Tracker zurücksetzen":"Reset tracker", "Gesetzt, in den Tracker":"Placed, add to tracker", "✓ gewonnen":"✓ won", "✗ verloren":"✗ lost", "Nach … Wetten":"After … bets", "Typisch (Median)":"Typical (median)", "Schlechte 10 %":"Worst 10 %", "Gute 10 %":"Best 10 %",
   "💬 Spiel-Check":"💬 Match check", "Spiel-Check":"Match check", "Einschätzen":"Assess", "Team, Spieler oder Spiel":"Team, player or match", "Einschätzung":"Assessment", "Empfehlungen":"Recommendations", "Empfehlung":"Recommendation", "Sicherster Tipp (Quote ab 1,20)":"Safest tip (odds from 1.20)", "Value: Modell über dem Markt":"Value: model above market", "Mutiger Tipp":"Bold tip", "Kombi-Tipp (Bet-Builder)":"Combo tip (bet builder)", "Deine Frage":"Your question", "Gefragt":"Asked", "Bet-Builder im Spiel":"Bet builder in this match", "Kombi":"Combo", "Ecken und Karten":"Corners and cards", "Torschützen":"Goalscorers", "Schüsse (2+)":"Shots (2+)", "Gelbe Karte":"Yellow card", "Ausführlich mit Claude":"In depth with Claude", "Claude fragen":"Ask Claude", "Schlüssel entfernen":"Remove key", "Claude-Schlüssel hinterlegen (optional)":"Add Claude key (optional)", "Speichern":"Save", "Meintest du ein anderes Spiel?":"Did you mean another match?", "Spiel eingeben, zum Beispiel „Bayern Dortmund“, „Sinner“ oder „Lakers“":"Enter a match, e.g. “Bayern Dortmund”, “Sinner” or “Lakers”", "Suche das Spiel …":"Looking for the match …", "Bald interessant:":"Coming up:", "Claude recherchiert und denkt nach …":"Claude is researching …",
   "Spieler & Spezial":"Players & specials", "🎯 Spieler & Spezial":"🎯 Players & specials", "Torschützen":"Goalscorers", "Schüsse":"Shots", "Gelbe Karten":"Yellow cards", "Ecken & Karten je Spiel":"Corners & cards per game", "Nur Spieler mit Lauf 🔥":"Only players on a run 🔥",
   "Spieler, Team oder Liga":"Player, team or league", "Heute und morgen":"Today and tomorrow", "Nächste 4 Tage":"Next 4 days", "Trifft":"Scores", "Tore / Einsätze":"Goals / apps", "Schüsse je Spiel":"Shots per game", "Letzte 5":"Last 5",
@@ -1021,7 +1046,7 @@ const isoDay = off => { const d = new Date(); d.setDate(d.getDate()+off); return
 async function getJSON(u){ try{ const r = await fetch(u,{cache:"no-store"}); return r.ok ? await r.json() : null; }catch(e){ return null; } }
 const FILES = ["football","odds_history","elo","news","geo","model","international","allgames","sf_details","world","us_official","status","bookie_odds","espn_details","recs","sharp"];
 async function fetchAll(){ return Promise.all(FILES.map(n => getJSON(`data/${n}.json`))); }
-function setExtras(hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd, sharpd){ EX.sharp = sharpd || null; MKT_IDX = null; EX.recs = recsd || null; if(recsd) RVD = recsd; EX.espn = espn || {}; EX.bookies = bookies || null; EX.us = us || {}; EX.status = status || null; setTimeout(statusDot, 0); EX.det = det || {}; EX.world = world || null; EX.hist = hist || {}; EX.elo = elo; EX.news = news; EX.geo = geo || {}; EX.model = model || null; EX.intl = intl || null; EX.all = all || null; PL_IDX = null; setTimeout(() => { if(typeof SPORT !== "undefined" && SPORT === "pl") renderPL(); }, 0); }
+function setExtras(hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd, sharpd){ EX.sharp = sharpd || null; MKT_IDX = null; EX.recs = recsd || null; if(recsd) RVD = recsd; EX.espn = espn || {}; EX.bookies = bookies || null; EX.us = us || {}; EX.status = status || null; setTimeout(statusDot, 0); EX.det = det || {}; EX.world = world || null; EX.hist = hist || {}; EX.elo = elo; EX.news = news; EX.geo = geo || {}; EX.model = model || null; EX.intl = intl || null; EX.all = all || null; PL_IDX = null; setTimeout(() => { if(typeof SPORT !== "undefined" && SPORT === "pl") renderPL(); if(typeof SPORT !== "undefined" && SPORT === "sy") renderSY(); }, 0); }
 async function load(){
   const [main, hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd, sharpd] = await fetchAll();
   if(main){ setExtras(hist, elo, news, geo, model, intl, all, det, world, us, status, bookies, espn, recsd, sharpd); init(main, false); }
@@ -3171,6 +3196,7 @@ const SPORT_ICON = {"Fußball":"⚽","Länderspiel":"⚽","Tennis":"🎾","Baske
 function dayRange(win){
   const now = new Date();
   if(win === "24h"){ const e = new Date(now.getTime() + 24*36e5); return [now.toISOString(), e.toISOString()]; }
+  if(win === "today"){ const e = new Date(); e.setHours(23,59,59,999); return [now.toISOString(), e.toISOString()]; }
   if(win === "7d"){ const e = new Date(now.getTime() + 7*24*36e5); return [new Date(now.getTime() - 3*36e5).toISOString(), e.toISOString()]; }
   const s = new Date(); s.setHours(0,0,0,0); if(win === "tomorrow") s.setDate(s.getDate() + 1);
   const e = new Date(s); e.setDate(e.getDate() + 1); return [s.toISOString(), e.toISOString()];
@@ -3786,18 +3812,184 @@ function bindAI(){
   });
 }
 
+
+/* ===================== SYSTEM: Einsatzplan, Simulation, heutige Wetten, Tracker ===================== */
+const SY_DEF = {start:10, goal:20000, qmin:1.40, qmax:1.70, mode:"block", pct:5, n:50, day:3, hit:null, qreal:null};
+const SY = (() => { try{ return {...SY_DEF, ...JSON.parse(localStorage.getItem("tb_sys_cfg") || "{}")}; }catch(e){ return {...SY_DEF}; } })();
+let SYLOG = (() => { try{ return JSON.parse(localStorage.getItem("tb_sys_log") || "[]"); }catch(e){ return []; } })();
+const sySave = () => { try{ localStorage.setItem("tb_sys_cfg", JSON.stringify(SY)); localStorage.setItem("tb_sys_log", JSON.stringify(SYLOG)); }catch(e){} };
+const MIN_STAKE = 0.10;
+// Rückblick: wie oft haben Board-Tipps in diesem Quotenbereich getroffen?
+function syHistory(){
+  const it = ((EX.recs || RVD || {}).items || []).filter(x => x.won === true || x.won === false);
+  const inB = it.filter(x => { const q = x.odds || x.quote; return q >= SY.qmin && q < SY.qmax; });
+  const n = inB.length, w = inB.filter(x => x.won).length, qf = n ? inB.reduce((a,x) => a + (x.odds || x.quote), 0)/n : (SY.qmin + SY.qmax)/2;
+  return {n, w, hit: n ? w/n*100 : null, qfair: qf, exp: n ? inB.reduce((a,x) => a + x.p, 0)/n : null};
+}
+function syDefaults(force){
+  const H = syHistory();
+  if(force) SY.hitUser = false;
+  if(!SY.hitUser || SY.hit == null) SY.hit = H.hit != null && H.n >= 15 ? Math.round(H.hit*2)/2 : Math.round(100/((SY.qmin+SY.qmax)/2)*2)/2;
+  if(!SY.hitUser || SY.qreal == null) SY.qreal = Math.round(H.qfair * 0.955 * 100)/100;   // echte Buchmacherquote liegt etwa 4–5 % unter der fairen
+}
+// Binomial: Chance auf mindestens k Treffer aus n
+function binomAtLeast(n, k, p){ let pm = Math.pow(1-p, n), s = 0; for(let i=0;i<=n;i++){ if(i >= k) s += pm; pm *= (n-i)/(i+1) * p/(1-p); } return Math.min(1, s); }
+function syStake(bank, state, p, q){
+  if(SY.mode === "pct") return bank * SY.pct/100;
+  if(SY.mode === "block") return state.unit;                     // fester Einsatz innerhalb des Blocks
+  if(SY.mode === "kelly"){ const f = (p*q - 1)/(q - 1); return f > 0 ? bank * Math.min(f/2, .25) : 0; }
+  if(SY.mode === "ladder") return state.pot;                     // ganzer laufender Topf
+  return 0;
+}
+// Monte-Carlo-Simulation
+function sySim(runs = 4000, maxBets = 1500){
+  const p0 = SY.hit/100, qm = SY.qreal, edge = p0*qm - 1, res = {goal:0, bust:0, bets:[], at:{50:[], 100:[], 300:[], 1000:[]}};
+  for(let r=0;r<runs;r++){
+    let bank = SY.start, st = {unit: Math.max(MIN_STAKE, SY.start*SY.pct/100), cnt:0, pot:SY.start, safe:0}, done = false;
+    if(SY.mode === "ladder"){ st.pot = SY.start; bank = SY.start; }
+    for(let b=1;b<=maxBets;b++){
+      const q = qm * (0.92 + Math.random()*0.16), p = Math.min(.98, (1+edge)/q);
+      if(SY.mode === "ladder"){
+        const win = Math.random() < p; st.pot = win ? st.pot*q : 0;
+        // Auszahlung: jedes Mal, wenn der Topf das 8-fache des Starts erreicht, die Hälfte sichern
+        if(st.pot >= SY.start*8){ st.safe += st.pot/2; st.pot /= 2; }
+        if(st.pot < MIN_STAKE){ if(st.safe >= SY.start){ st.safe -= SY.start; st.pot = SY.start; } else { res.bust++; done = true; } }
+        bank = st.pot + st.safe;
+      } else {
+        if(SY.mode === "block" && st.cnt % SY.n === 0) st.unit = Math.max(MIN_STAKE, bank*SY.pct/100);
+        st.cnt++;
+        let stake = syStake(bank, st, p, q); if(stake < MIN_STAKE) stake = SY.mode === "kelly" ? 0 : MIN_STAKE;
+        if(stake > bank) stake = bank;
+        if(stake > 0) bank += Math.random() < p ? stake*(q-1) : -stake;
+        if(bank < MIN_STAKE){ res.bust++; done = true; }
+      }
+      if(res.at[b]) res.at[b].push(bank);
+      if(!done && bank >= SY.goal){ res.goal++; res.bets.push(b); done = true; }
+      if(done){ for(const k of Object.keys(res.at)) if(+k > b) res.at[k].push(bank >= SY.goal ? SY.goal : bank); break; }
+    }
+  }
+  const med = a => { if(!a.length) return null; const s = [...a].sort((x,y) => x-y); return s[Math.floor(s.length/2)]; };
+  const pct = (a, q) => { if(!a.length) return null; const s = [...a].sort((x,y) => x-y); return s[Math.floor(s.length*q)]; };
+  return {runs, edge, goal: res.goal/runs*100, bust: res.bust/runs*100, betsMed: med(res.bets),
+    at: Object.fromEntries(Object.entries(res.at).map(([k,a]) => [k, {med:med(a), lo:pct(a,.1), hi:pct(a,.9)}]))};
+}
+function syBank(){ let b = SY.start; for(const x of SYLOG) if(x.res === "w") b += x.stake*(x.q-1); else if(x.res === "l") b -= x.stake; return b; }
+function syToday(bank){
+  let C = []; try{ C = scoreCands(bestCands("24h")); }catch(e){ return []; }
+  const now = new Date().toISOString(), logged = new Set(SYLOG.map(x => x.ev + "|" + x.k));
+  const mk = c => c.start.slice(0,10) + "|" + c.evl.split(" – ").map(x => lastTok(x).sort().join(" ")).sort().join("|");
+  const byGame = new Map();
+  for(const c of C){
+    if(c.start < now || c.k === "12" || logged.has(c.ev + "|" + c.k)) continue;
+    const q = c.src && c.src !== "fair" ? c.quote : 100/c.p*0.955;        // ohne Marktquote: faire Quote minus übliche Marge
+    if(q < SY.qmin || q > SY.qmax) continue;
+    const edge = c.p/100*q - 1;
+    const mkt = c.src && c.src !== "fair";
+    if(SY.mode === "kelly" ? (!mkt || edge <= 0.01) : (mkt ? edge <= 0 : (c.score ?? 0) < 3)) continue;
+    const k = mk(c), cur = byGame.get(k), sc = (mkt ? 5 + edge*100 : (c.score || 0)) + (c.q || 0);
+    if(!cur || sc > cur.sc) byGame.set(k, {...c, qx:q, edgeX:edge, sc});
+  }
+  const st = {unit: Math.max(MIN_STAKE, syBlockUnit(bank)), pot: syLadderPot()};
+  return [...byGame.values()].sort((a,b) => b.sc - a.sc).slice(0, SY.day).map(c => ({...c, stake: Math.max(MIN_STAKE, Math.round(syStake(bank, st, c.p/100, c.qx)*100)/100)}))
+    .filter(c => SY.mode !== "kelly" || c.stake > MIN_STAKE);
+}
+function syBlockUnit(bank){ // Einsatz im laufenden Block: festgelegt beim Blockstart
+  const done = SYLOG.filter(x => x.res).length, blockStart = Math.floor(done / SY.n) * SY.n;
+  let b = SY.start, i = 0; for(const x of SYLOG){ if(!x.res) continue; if(i >= blockStart) break; b += x.res === "w" ? x.stake*(x.q-1) : -x.stake; i++; }
+  return b * SY.pct/100;
+}
+function syLadderPot(){ let pot = SY.start; for(const x of SYLOG){ if(!x.res) continue; pot = x.res === "w" ? pot*x.q : 0; if(pot >= SY.start*8) pot /= 2; if(pot < MIN_STAKE) pot = SY.start; } return pot; }
+function renderSY(){
+  if(!$("#sy")) return;
+  syDefaults(false);
+  for(const k of ["start","goal","qmin","qmax","pct","n","day","hit","qreal"]) { const el = $("#sy-"+k); if(el && document.activeElement !== el) el.value = SY[k]; }
+  $("#sy-mode").value = SY.mode;
+  const H = syHistory(), q = SY.qreal, h = SY.hit/100, be = 100/q, edge = h*q - 1;
+  const n = SY.n, need = Math.ceil(n/q + 1e-9), needAt = (nn) => Math.ceil(nn/q + 1e-9);
+  const r = sySim();
+  const eur = v => v == null ? "–" : v >= 1000 ? fmt(v,0) + " €" : fmt(v,2) + " €";
+  const bank = syBank(), open = SYLOG.filter(x => !x.res), done = SYLOG.filter(x => x.res), wins = done.filter(x => x.res === "w").length;
+  const today = syToday(bank);
+  const modeTxt = {block:`Block-System: ${n} Wetten pro Block, Einsatz ${fmt(SY.pct,1)} % der Bank, beim Blockstart festgelegt und dann gleich.`, pct:`Jede Wette ${fmt(SY.pct,1)} % der aktuellen Bank.`, kelly:"Halbes Kelly: Einsatz nach Vorteil, nur wenn die Quote über fair liegt, höchstens 25 % der Bank." + (SY.hit/100*SY.qreal <= 1 ? " Mit deiner Annahme gibt es keinen Vorteil, also setzt Kelly gar nichts." : ""), ladder:"Leiter: alles läuft weiter, sobald der Topf das 8-Fache des Starts erreicht, wird die Hälfte gesichert. Bei einem Fehlschlag startet der Topf aus dem Gesicherten neu."}[SY.mode];
+  const verdict = edge > 0.02 ? `<span class="tag ok">Vorteil ${fmt(edge*100,1)} % pro Wette</span>` : edge > -0.005 ? `<span class="tag">etwa ausgeglichen (${edge >= 0 ? "+" : ""}${fmt(edge*100,1)} %)</span>` : `<span class="tag down">Nachteil ${fmt(edge*100,1)} % pro Wette</span>`;
+  $("#sy-out").innerHTML = `
+  <div class="aigrid">
+    <div class="aicard"><div class="ait">Was die Quote verlangt</div><div class="aib">Ab ${fmt(be,1)} % Treffer im Plus</div><div class="sub">Bei Ø Quote ${fmt(q)}: von ${n} Wetten mindestens <b>${need}</b> treffen, von 100 mindestens <b>${needAt(100)}</b>. ${n >= 30 ? `${Math.round(n*0.6)} aus ${n} wären ${fmt((Math.round(n*0.6)*q - n)/n*100,0)} % Rendite.` : ""}</div></div>
+    <div class="aicard"><div class="ait">Was die Board-Tipps bisher schaffen</div><div class="aib">${H.hit != null ? `${fmt(H.hit,1)} % Treffer` : "noch zu wenig Daten"}</div><div class="sub">${H.n} abgerechnete Tipps mit Quote ${fmt(SY.qmin)} bis ${fmt(SY.qmax)}, Modell erwartete ${H.exp != null ? fmt(H.exp,1) + " %" : "–"}. Ø faire Quote ${fmt(H.qfair)}.</div></div>
+    <div class="aicard"><div class="ait">Deine Annahme</div><div class="aib">${fmt(SY.hit,1)} % bei Quote ${fmt(q)}</div><div class="sub">${verdict}<br>Chance auf ≥ ${need} aus ${n}: <b>${fmt(binomAtLeast(n, need, h)*100,0)} %</b></div></div>
+  </div>
+  <h3>Simulation (${r.runs.toLocaleString(LOC)} Durchläufe, bis zu 1.500 Wetten)</h3>
+  <p class="sub">${esc(modeTxt)}</p>
+  <div class="aigrid">
+    <div class="aicard"><div class="ait">Ziel ${eur(SY.goal)} erreicht</div><div class="aib">${fmt(r.goal, r.goal < 1 ? 2 : 0)} %</div><div class="sub">${r.betsMed ? `meist nach ~${r.betsMed} Wetten (bei ${SY.day} pro Tag ~${Math.ceil(r.betsMed/SY.day)} Tage)` : "in 1.500 Wetten praktisch nie"}</div></div>
+    <div class="aicard"><div class="ait">Pleite (unter ${fmt(MIN_STAKE)} €)</div><div class="aib">${fmt(r.bust,0)} %</div><div class="sub">Rest: weder Ziel noch Pleite nach 1.500 Wetten</div></div>
+  </div>
+  <table><thead class="single"><tr class="c"><th class="l">Nach … Wetten</th><th>Typisch (Median)</th><th>Schlechte 10 %</th><th>Gute 10 %</th></tr></thead><tbody>
+    ${[50,100,300,1000].map(k => `<tr><td class="l">${k}</td><td class="n">${eur(r.at[k].med)}</td><td class="n">${eur(r.at[k].lo)}</td><td class="n">${eur(r.at[k].hi)}</td></tr>`).join("")}</tbody></table>
+
+  <h3>Jetzt setzen, nächste 24 Stunden (Bank ${eur(bank)})</h3>
+  ${today.length ? today.map(c => `<div class="aicard"><div class="ait">${SPORT_ICON[c.sport] || ""} ${esc(new Date(c.start).toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digit"}))} · ${esc(c.evl)}</div>
+      <div class="aib">${addBtn(c.ev, c.evl, c.start, c.sport, c.k, c.lab, c.p, {...(c.m || {}), bo:(c.src !== "fair" ? c.quote : null)})} ${esc(c.lab)} · Einsatz <b>${eur(c.stake)}</b></div>
+      <div class="sub">Chance ${Math.round(c.p)} % · ${c.src && c.src !== "fair" ? `${esc(c.src)} ${fmt(c.qx)}` : `Quote etwa ${fmt(c.qx)} (fair ${fmt(100/c.p)} minus Marge)`} · ${c.src && c.src !== "fair" ? `Vorteil ${c.edgeX >= 0 ? "+" : ""}${fmt(c.edgeX*100,1)} %` : `Modell ${fmt(c.lift,0)} Punkte über dem Üblichen, Quote beim Buchmacher prüfen`}</div>
+      <button type="button" class="chipbtn" data-syadd='${esc(JSON.stringify({ev:c.ev, k:c.k, evl:c.evl, lab:c.lab, start:c.start, q:Math.round(c.qx*100)/100, stake:c.stake, p:Math.round(c.p)}))}'>Gesetzt, in den Tracker</button></div>`).join("")
+    : `<p class="sub">Heute kein Tipp, der die Regeln erfüllt (Quote ${fmt(SY.qmin)} bis ${fmt(SY.qmax)}, Modell klar über dem Üblichen${SY.mode === "kelly" ? ", Quote über fair" : ""}). Keine Wette ist auch eine Entscheidung.</p>`}
+  <p class="sub">Beim Buchmacher die tatsächliche Quote im Tracker eintragen, falls sie abweicht.</p>
+
+  <h3>Tracker</h3>
+  <div class="aigrid">
+    <div class="aicard"><div class="ait">Bank</div><div class="aib">${eur(bank)}</div><div class="sub">Start ${eur(SY.start)} · ${bank >= SY.start ? "+" : ""}${fmt((bank/SY.start - 1)*100,0)} %</div></div>
+    <div class="aicard"><div class="ait">Treffer</div><div class="aib">${done.length ? `${wins} aus ${done.length} (${fmt(wins/done.length*100,0)} %)` : "–"}</div><div class="sub">nötig bei Ø Quote ${done.length ? fmt(done.reduce((a,x) => a + x.q, 0)/done.length) : "–"}: ${done.length ? fmt(100/(done.reduce((a,x) => a + x.q, 0)/done.length),0) + " %" : "–"}${SY.mode === "block" ? ` · Block ${Math.floor(done.length/SY.n)+1}, Wette ${done.length % SY.n + 1} von ${SY.n}` : ""}</div></div>
+    <div class="aicard"><div class="ait">Ziel</div><div class="aib">${fmt(Math.min(100, bank/SY.goal*100), bank/SY.goal < .01 ? 2 : 1)} %</div><div class="sub">noch ${eur(Math.max(0, SY.goal - bank))}</div></div>
+  </div>
+  ${SYLOG.length ? `<table><thead class="single"><tr class="c"><th class="l">Wette</th><th>Quote</th><th>Einsatz</th><th>Ergebnis</th></tr></thead><tbody>
+    ${SYLOG.map((x,i) => ({x,i})).reverse().map(({x,i}) => `<tr><td class="l"><b>${esc(x.lab)}</b><br><span class="sub">${esc(x.evl)} · ${esc(new Date(x.start).toLocaleDateString(LOC,{day:"2-digit",month:"2-digit"}))}</span></td>
+      <td class="n"><input type="number" step="0.01" min="1.01" value="${x.q}" data-syq="${i}" style="width:4.8rem"></td><td class="n"><input type="number" step="0.1" min="0.1" value="${x.stake}" data-sys="${i}" style="width:4.8rem"></td>
+      <td class="n">${x.res ? `<b class="${x.res === "w" ? "up" : "down"}">${x.res === "w" ? "+" + eur(x.stake*(x.q-1)) : "−" + eur(x.stake)}</b> <button type="button" class="chipbtn" data-syres="${i}|">↺</button>`
+        : `<button type="button" class="chipbtn" data-syres="${i}|w">✓ gewonnen</button> <button type="button" class="chipbtn" data-syres="${i}|l">✗ verloren</button>`} <button type="button" class="chipbtn" data-sydel="${i}" title="Löschen">🗑</button></td></tr>`).join("")}</tbody></table>
+    <p class="sub"><button type="button" class="chipbtn" id="sy-clear">Tracker zurücksetzen</button> Der Tracker ist nur in diesem Browser gespeichert.</p>` : `<p class="sub">Noch keine Wetten erfasst. Oben bei „Heute setzen“ auf „Gesetzt“ tippen.</p>`}
+
+  <h3>Die Regeln</h3>
+  <ul class="sub">
+    <li>Nur Quoten ${fmt(SY.qmin)} bis ${fmt(SY.qmax)} und nur Tipps, bei denen das Modell klar über dem Üblichen liegt. Höchstens ${SY.day} Wetten pro Tag, eine pro Spiel, keine Kombis.</li>
+    <li>Einsatz nach Plan, nie nachlegen, um Verluste aufzuholen.</li>
+    <li>Nach jedem Block von ${n} Wetten prüfen: Trefferquote über ${fmt(be,0)} %? Dann weiter mit neuem Einsatz. Darunter: Quotenbereich oder Sportart ändern (siehe Rückblick).</li>
+    <li>Bei jeder Verdopplung der Bank den Starteinsatz rausnehmen.</li>
+    <li>Beim Buchmacher die beste Quote nehmen: 0,05 mehr Quote ist bei 1,5 schon 3 % mehr Gewinn.</li>
+  </ul>`;
+}
+function bindSY(){
+  const num = (id, k) => $("#sy-"+id).addEventListener("change", e => { const v = parseFloat(String(e.target.value).replace(",", ".")); if(!isNaN(v)){ SY[k] = v; if(k === "qmin" || k === "qmax") SY.hitUser = false; if(k === "hit" || k === "qreal") SY.hitUser = true; sySave(); renderSY(); } });
+  for(const k of ["start","goal","qmin","qmax","pct","n","day","hit","qreal"]) num(k, k);
+  $("#sy-mode").addEventListener("change", e => { SY.mode = e.target.value; if(SY.mode === "ladder") SY.pct = 100; else if(SY.pct > 25) SY.pct = 5; sySave(); renderSY(); });
+  $("#sy-reset").addEventListener("click", () => { syDefaults(true); sySave(); renderSY(); });
+  $("#sy-out").addEventListener("click", e => {
+    const a = e.target.closest("[data-syadd]"); if(a){ SYLOG.push({...JSON.parse(a.dataset.syadd), res:null, t:new Date().toISOString()}); sySave(); renderSY(); return; }
+    const r = e.target.closest("[data-syres]"); if(r){ const [i, v] = r.dataset.syres.split("|"); SYLOG[+i].res = v || null; sySave(); renderSY(); return; }
+    const d = e.target.closest("[data-sydel]"); if(d){ SYLOG.splice(+d.dataset.sydel, 1); sySave(); renderSY(); return; }
+    if(e.target.id === "sy-clear" && confirmClear()){ SYLOG = []; sySave(); renderSY(); }
+  });
+  $("#sy-out").addEventListener("change", e => {
+    const qi = e.target.dataset.syq, si = e.target.dataset.sys, v = parseFloat(String(e.target.value).replace(",", "."));
+    if(qi != null && v > 1){ SYLOG[+qi].q = v; sySave(); renderSY(); }
+    if(si != null && v > 0){ SYLOG[+si].stake = v; sySave(); renderSY(); }
+  });
+}
+let SY_CLR = 0;
+function confirmClear(){ const t = Date.now(); if(t - SY_CLR < 4000){ SY_CLR = 0; return true; } SY_CLR = t; const b = $("#sy-clear"); if(b) b.textContent = "Nochmal tippen zum Löschen"; return false; }
+
 /* --- Umschalten Fußball / Tennis / weitere --- */
-let SPORT = (() => { if(location.hash === "#tennis") return "tn"; const hs = location.hash.slice(1); if(["basketball","eishockey","handball","rueckblick","nfl","spieler"].includes(hs)) return hs==="eishockey" ? "ice-hockey" : hs==="rueckblick" ? "rv" : hs==="spieler" ? "pl" : hs==="nfl" ? "american-football" : hs; try{ return localStorage.getItem("tb_sport") || "fb"; }catch(e){ return "fb"; } })();
+let SPORT = (() => { if(location.hash === "#tennis") return "tn"; const hs = location.hash.slice(1); if(["basketball","eishockey","handball","rueckblick","nfl","spieler","system"].includes(hs)) return hs==="eishockey" ? "ice-hockey" : hs==="rueckblick" ? "rv" : hs==="spieler" ? "pl" : hs==="system" ? "sy" : hs==="nfl" ? "american-football" : hs; try{ return localStorage.getItem("tb_sport") || "fb"; }catch(e){ return "fb"; } })();
 function setSport(s){
   SPORT = s; try{ localStorage.setItem("tb_sport", s); }catch(e){}
   document.querySelectorAll(".sport button").forEach(b => b.setAttribute("aria-selected", b.dataset.sport===s));
-  const LBL = {fb:"Fußball", tn:"Tennis", basketball:"Basketball", "ice-hockey":"Eishockey", handball:"Handball", "american-football":"Football (NFL)", rv:"Rückblick", pl:"Spieler & Spezial"};
-  $("#fb").hidden = s!=="fb"; $("#tn").hidden = s!=="tn"; $("#ms").hidden = !MS_ICON[s]; $("#rv").hidden = s!=="rv"; $("#pl").hidden = s!=="pl";
+  const LBL = {fb:"Fußball", tn:"Tennis", basketball:"Basketball", "ice-hockey":"Eishockey", handball:"Handball", "american-football":"Football (NFL)", rv:"Rückblick", pl:"Spieler & Spezial", sy:"System"};
+  $("#fb").hidden = s!=="fb"; $("#tn").hidden = s!=="tn"; $("#ms").hidden = !MS_ICON[s]; $("#rv").hidden = s!=="rv"; $("#pl").hidden = s!=="pl"; $("#sy").hidden = s!=="sy";
   if(s==="rv") loadRV();
   if(s==="pl") loadPL();
+  if(s==="sy") renderSY();
   $("#sport-label").textContent = LBL[s] || "";
   document.title = `Tendenz-Board ${LBL[s] || ""}`;
-  history.replaceState(null, "", s==="fb" ? location.pathname + location.search : "#" + ({tn:"tennis", "ice-hockey":"eishockey", rv:"rueckblick", pl:"spieler", "american-football":"nfl"}[s] || s));
+  history.replaceState(null, "", s==="fb" ? location.pathname + location.search : "#" + ({tn:"tennis", "ice-hockey":"eishockey", rv:"rueckblick", pl:"spieler", sy:"system", "american-football":"nfl"}[s] || s));
   if(MS_ICON[s]){ MS.sport = s; renderMS(); }
   $("#meta").hidden = s!=="fb";
   if(s==="tn") renderTennis();
@@ -3808,6 +4000,7 @@ bindTennis();
 bindMS();
 bindPL();
 bindAI();
+bindSY();
 $("#slip-fab").addEventListener("click", () => openSlip(!$("#slip").classList.contains("open")));
 $("#slip-close").addEventListener("click", () => openSlip(false));
 document.addEventListener("keydown", e => { if(e.key === "Escape" && $("#slip").classList.contains("open") && !document.querySelector("dialog[open]")) openSlip(false); });

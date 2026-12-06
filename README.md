@@ -138,3 +138,10 @@ Eigene Rubrik oben in der Sportleiste. Daten: `scripts/players.py` liest ESPN-Sp
 Schwebender Knopf rechts unten. Spiel, Team oder Spieler eintippen (z. B. „Bayern“, „Arsenal Real Madrid“, „Lakers“, „Diallo“), dann kommt aus den Board-Daten: Einschätzung, Empfehlung, sicherster Tipp, Value-Tipp, mutiger Tipp, Kombi-Tipp, Bet-Builder-Kombis, bei Fußball Torschützen, Schüsse, Karten und Ecken, bei Basketball/Handball Handicap und Gesamtpunkte, dazu Quotenvergleich und alle Tipps mit + für den Wettschein. Fragen wie „Arsenal über 2,5“ werden erkannt.
 
 Optional: eigener Anthropic-API-Schlüssel (console.anthropic.com) im Fenster hinterlegen. Dann schreibt Claude mit Websuche (Ausfälle, Aufstellung, Tabelle) eine ausführliche Einschätzung. Der Schlüssel bleibt nur im Browser (localStorage), die Kosten laufen über das eigene Konto.
+
+## System (💰)
+
+Einsatzplan mit festen Regeln. Einstellungen: Startkapital, Ziel, Quotenbereich, Einsatz-Modell (Block-System x aus n, fester Prozentsatz, halbes Kelly, Leiter mit Auszahlung), Blockgröße, Wetten pro Tag.
+- Zeigt, wie viele Treffer die Quote verlangt (z. B. bei 1,44 mindestens 35 aus 50) und wie oft die Board-Tipps in diesem Bereich laut Rückblick treffen.
+- Simulation (4.000 Durchläufe): Chance aufs Ziel, Pleite-Risiko, typische Bank nach 50/100/300/1000 Wetten.
+- „Jetzt setzen“: passende Tipps der nächsten 24 Stunden mit Einsatz nach Plan; „Gesetzt“ legt sie in den Tracker (nur im Browser gespeichert), dort gewonnen/verloren markieren und echte Quote eintragen.
